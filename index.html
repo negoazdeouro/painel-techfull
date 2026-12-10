@@ -1250,11 +1250,11 @@ a { color: var(--accent); }
   function normalizeStatus(v) {
     var s = norm(v);
     if (!s) return "novo";
-    if (s.indexOf("anal") === 0) return "analise";
-    if (s.indexOf("aprov") === 0) return "aprovado";
-    if (s.indexOf("conclu") === 0 || s.indexOf("finaliz") === 0 || s.indexOf("entreg") === 0) return "concluido";
-    if (s.indexOf("cancel") === 0) return "cancelado";
-    if (s.indexOf("novo") === 0 || s.indexOf("new") === 0) return "novo";
+    if (s.indexOf("cancel") >= 0) return "cancelado";
+    if (s.indexOf("conclu") >= 0 || s.indexOf("finaliz") >= 0 || s.indexOf("entreg") >= 0) return "concluido";
+    if (s.indexOf("aprov") >= 0) return "aprovado";
+    if (s.indexOf("anal") >= 0 || s.indexOf("andamento") >= 0) return "analise";
+    if (s.indexOf("novo") >= 0 || s.indexOf("new") >= 0) return "novo";
     return "novo";
   }
 
