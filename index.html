@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do vendedor — Tech Full</title>
+<meta name="description" content="Painel interno da Tech Full para acompanhar os pedidos de orçamento recebidos pelo site.">
+<meta name="theme-color" content="#070c18">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1426'/%3E%3Cg transform='translate(4.5 2.4) scale(0.86)' fill='none' stroke='%2300cffd' stroke-width='3.4'%3E%3Crect x='18.4' y='3.8' width='27.2' height='56.4' rx='6.6'/%3E%3C/g%3E%3Cg transform='translate(4.5 2.4) scale(0.86)' fill='%2300cffd'%3E%3Crect x='29.2' y='30.2' width='5.6' height='12.6' rx='2.8'/%3E%3Crect x='31.1' y='21.2' width='1.8' height='9'/%3E%3Cpath d='M31.1 21.2h1.8L32 16.9z'/%3E%3Ccircle cx='22.6' cy='22.4' r='1.8'/%3E%3Ccircle cx='41.6' cy='26.4' r='1.8'/%3E%3Ccircle cx='22.8' cy='40' r='1.8'/%3E%3Ccircle cx='41.2' cy='44' r='1.8'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   Tech Full — painel do vendedor
+   Paleta: azul-marinho #070c18 / ciano #00cffd / verde #0fecd2
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --bg: #070c18;
+  --bg-2: #0a1120;
+  --surface: #0c1426;
+  --surface-2: #101a2e;
+  --line: rgba(0, 207, 253, .14);
+  --line-2: rgba(142, 163, 192, .18);
+  --text: #e9f3ff;
+  --muted: #94a9c6;
+  --muted-2: #6f84a0;
+  --accent: #00cffd;
+  --accent-2: #0fecd2;
+  --danger: #ff6b81;
+  --warn: #ffc45c;
+  --ok: #2ee6a8;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 20px 60px rgba(0, 0, 0, .45);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  color: var(--text);
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgba(0, 207, 253, .16), transparent 60%),
+    radial-gradient(800px 500px at 95% 0%, rgba(15, 236, 210, .10), transparent 55%),
+    radial-gradient(700px 600px at 50% 120%, rgba(0, 207, 253, .07), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0, 207, 253, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 207, 253, .035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(circle at 50% 0%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(circle at 50% 0%, #000 20%, transparent 75%);
+  z-index: 0;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+a { color: var(--accent); }
+
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---------- marca ---------- */
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand > span:last-child { min-width: 0; }
+.brand__mark {
+  width: 40px; height: 40px;
+  flex: none;
+  border-radius: 11px;
+  background: linear-gradient(150deg, rgba(0, 207, 253, .18), rgba(15, 236, 210, .08));
+  border: 1px solid rgba(0, 207, 253, .35);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 4px rgba(0, 207, 253, .05);
+}
+.brand__mark svg { width: 22px; height: 22px; }
+.brand__name { display: block; font-size: 15px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.brand__sub { display: block; font-size: 11px; line-height: 1.2; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin-top: 1px; }
+
+/* ---------- botões ---------- */
+.btn {
+  --btn-bg: transparent;
+  --btn-line: var(--line-2);
+  --btn-fg: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 11px;
+  border: 1px solid var(--btn-line);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .18s ease, border-color .18s ease, transform .12s ease, color .18s ease;
+}
+.btn:hover { border-color: rgba(0, 207, 253, .45); background: rgba(0, 207, 253, .06); }
+.btn:active { transform: translateY(1px); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn[disabled] { opacity: .55; cursor: not-allowed; }
+
+.btn--primary {
+  --btn-bg: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --btn-line: transparent;
+  --btn-fg: #04121d;
+  box-shadow: 0 10px 30px rgba(0, 207, 253, .22);
+}
+.btn--primary:hover { background: linear-gradient(135deg, #38dcff, #38f5dd); border-color: transparent; }
+
+.btn--danger { --btn-line: rgba(255, 107, 129, .45); --btn-fg: #ffc2cb; }
+.btn--danger:hover { background: rgba(255, 107, 129, .12); border-color: rgba(255, 107, 129, .7); }
+
+.btn--ghost { --btn-line: transparent; --btn-fg: var(--muted); }
+.btn--ghost:hover { --btn-fg: var(--text); background: rgba(142, 163, 192, .08); }
+
+.btn--sm { min-height: 34px; padding: 0 11px; font-size: 13px; border-radius: 9px; }
+.btn--block { width: 100%; }
+
+.btn__spin {
+  width: 14px; height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- campos ---------- */
+.field { display: grid; gap: 7px; margin-bottom: 16px; }
+.field > label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field .req { color: var(--accent); }
+
+.input, .select, .textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-2);
+  background: rgba(7, 12, 24, .7);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.textarea { min-height: 92px; resize: vertical; }
+.input::placeholder, .textarea::placeholder { color: var(--muted-2); }
+.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: rgba(0, 207, 253, .65);
+  box-shadow: 0 0 0 3px rgba(0, 207, 253, .14);
+  background: rgba(7, 12, 24, .95);
+}
+.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2394a9c6' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+.input.is-bad, .select.is-bad, .textarea.is-bad { border-color: rgba(255, 107, 129, .7); }
+
+.field__hint { font-size: 12.5px; color: var(--muted-2); }
+.field__error { font-size: 12.5px; color: var(--danger); min-height: 0; }
+
+.field--pwd { position: relative; }
+.field--pwd .input { padding-right: 54px; }
+.pwd-toggle {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 38px; height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pwd-toggle:hover { color: var(--text); background: rgba(142, 163, 192, .1); }
+.pwd-toggle svg { width: 18px; height: 18px; }
+
+.field-row { display: grid; gap: 0 14px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .field-row { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- telas de entrada ---------- */
+.auth {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px 40px;
+}
+.auth__card {
+  width: 100%;
+  max-width: 430px;
+  background: linear-gradient(180deg, rgba(16, 26, 46, .96), rgba(10, 17, 32, .96));
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 30px 26px 26px;
+  box-shadow: var(--shadow);
+}
+.auth__head { display: grid; gap: 18px; margin-bottom: 24px; }
+.auth__title { font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
+.auth__text { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.auth__foot {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--muted-2);
+}
+.auth__link {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.auth__link:hover { color: var(--accent); }
+.auth__notice {
+  margin-top: 16px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 196, 92, .35);
+  background: rgba(255, 196, 92, .08);
+  color: #ffd89b;
+  font-size: 13px;
+}
+.auth__notice[hidden] { display: none; }
+
+/* ---------- app ---------- */
+.app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  background: rgba(7, 12, 24, .82);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.topbar__spacer { flex: 1 1 auto; }
+.topbar__actions { display: flex; align-items: center; gap: 8px; }
+
+.conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(142, 163, 192, .06);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.conn:hover { color: var(--text); border-color: rgba(0, 207, 253, .4); }
+.conn__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted-2); flex: none; }
+.conn--local .conn__dot { background: var(--warn); box-shadow: 0 0 0 3px rgba(255, 196, 92, .16); }
+.conn--cloud .conn__dot { background: var(--ok); box-shadow: 0 0 0 3px rgba(46, 230, 168, .18); }
+.conn--error .conn__dot { background: var(--danger); box-shadow: 0 0 0 3px rgba(255, 107, 129, .16); }
+
+.main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 22px 20px 56px; flex: 1 1 auto; }
+
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+.page-head h1 { font-size: clamp(22px, 3.4vw, 30px); letter-spacing: -.02em; }
+.page-head p { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+
+/* ---------- contadores ---------- */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+@media (min-width: 720px) { .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; } }
+.stat {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(16, 26, 46, .9), rgba(10, 17, 32, .75));
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color .18s ease, transform .14s ease, background .18s ease;
+}
+.stat:hover { border-color: rgba(0, 207, 253, .38); transform: translateY(-1px); }
+.stat__label { display: block; font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+.stat__num { display: block; font-size: 26px; line-height: 1.12; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; padding-bottom: 2px; font-variant-numeric: tabular-nums; }
+.stat__num small { font-size: 12px; color: var(--muted-2); font-weight: 500; }
+.stat--all { border-color: rgba(0, 207, 253, .3); }
+.stat--novo .stat__num { color: var(--accent); }
+.stat--analise .stat__num { color: var(--warn); }
+.stat--aprovado .stat__num { color: var(--ok); }
+.stat--concluido .stat__num { color: #9ec7ff; }
+.stat--cancelado .stat__num { color: #ff9aa8; }
+.stat[aria-pressed="true"] { border-color: rgba(0, 207, 253, .7); background: rgba(0, 207, 253, .08); }
+
+/* ---------- barra de ferramentas ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(12, 20, 38, .72);
+  margin-bottom: 16px;
+}
+.search { position: relative; flex: 1 1 240px; min-width: 180px; }
+.search svg {
+  position: absolute;
+  left: 13px; top: 50%;
+  transform: translateY(-50%);
+  width: 17px; height: 17px;
+  color: var(--muted-2);
+  pointer-events: none;
+}
+.search .input { padding-left: 40px; min-height: 42px; }
+.filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip:hover { color: var(--text); border-color: rgba(0, 207, 253, .4); }
+.chip[aria-pressed="true"] { background: rgba(0, 207, 253, .14); border-color: rgba(0, 207, 253, .6); color: #bdf1ff; }
+.toolbar__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+/* ---------- lista ---------- */
+.orders { display: grid; gap: 8px; }
+
+.order {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "proto side"
+    "name name"
+    "meta meta"
+    "date date";
+  gap: 3px 10px;
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  border-radius: 13px;
+  border: 1px solid rgba(142, 163, 192, .14);
+  background: rgba(12, 20, 38, .6);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .12s ease;
+}
+.order:hover { border-color: rgba(0, 207, 253, .4); background: rgba(16, 26, 46, .85); }
+.order:active { transform: scale(.997); }
+.order__proto { grid-area: proto; font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: .03em; }
+.order__name { grid-area: name; font-size: 15px; font-weight: 600; }
+.order__meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.order__meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.order__meta .order__model { flex: 0 0 auto; }
+.order__meta .order__def { flex: 1 1 auto; }
+.order__date { grid-area: date; font-size: 11.5px; color: var(--muted-2); }
+.order__side { grid-area: side; display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+
+@media (min-width: 900px) {
+  .order {
+    grid-template-columns: 128px minmax(140px, 1.05fr) minmax(180px, 1.5fr) 112px 128px;
+    grid-template-areas: "proto name meta date side";
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+  }
+  .order__name { margin: 0; }
+  .order__meta { flex-wrap: nowrap; margin: 0; }
+  .order__meta .order__wa { display: none; }
+  .order__date { margin: 0; font-size: 12px; }
+  .order .order__chev { display: block; color: var(--muted-2); width: 16px; height: 16px; }
+}
+
+.order__chev { display: none; flex: none; }
+.order__header { display: none; }
+@media (min-width: 900px) {
+  .order__header {
+    display: grid;
+    grid-template-columns: 128px minmax(140px, 1.05fr) minmax(180px, 1.5fr) 112px 128px;
+    gap: 14px;
+    padding: 0 16px 7px;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted-2);
+  }
+  .order__header span:last-child { text-align: right; }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill--novo { color: #6fe6ff; background: rgba(0, 207, 253, .12); border-color: rgba(0, 207, 253, .3); }
+.pill--analise { color: #ffd489; background: rgba(255, 196, 92, .12); border-color: rgba(255, 196, 92, .3); }
+.pill--aprovado { color: #7df3ca; background: rgba(46, 230, 168, .12); border-color: rgba(46, 230, 168, .32); }
+.pill--concluido { color: #a9cfff; background: rgba(120, 174, 255, .12); border-color: rgba(120, 174, 255, .3); }
+.pill--cancelado { color: #ffa7b4; background: rgba(255, 107, 129, .12); border-color: rgba(255, 107, 129, .3); }
+
+/* ---------- vazio / carregando ---------- */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 54px 22px;
+  border: 1px dashed rgba(0, 207, 253, .25);
+  border-radius: 18px;
+  background: rgba(10, 17, 32, .5);
+}
+.empty__ico {
+  width: 58px; height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 207, 253, .25);
+  background: rgba(0, 207, 253, .07);
+  color: var(--accent);
+}
+.empty__ico svg { width: 26px; height: 26px; }
+.empty h2 { font-size: 18px; }
+.empty p { color: var(--muted); font-size: 13.5px; max-width: 46ch; }
+.empty__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+
+.skeleton { display: grid; gap: 8px; }
+.skeleton div {
+  height: 64px;
+  border-radius: 13px;
+  background: linear-gradient(90deg, rgba(142, 163, 192, .06), rgba(142, 163, 192, .14), rgba(142, 163, 192, .06));
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.list-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 12.5px; color: var(--muted-2); }
+
+/* ---------- modais ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(3, 7, 14, .72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow-y: auto;
+  animation: fade .16s ease;
+}
+@keyframes fade { from { opacity: 0; } }
+.modal__panel {
+  width: 100%;
+  max-width: 620px;
+  max-height: min(92vh, 900px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #101a2e, #0a1120);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  animation: pop .18s ease;
+  overflow: hidden;
+}
+.modal__panel--sm { max-width: 460px; }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.99); } }
+.modal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.modal__head h2 { font-size: 18px; line-height: 1.3; }
+.modal__head p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.modal__x {
+  margin-left: auto;
+  flex: none;
+  width: 36px; height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.modal__x:hover { color: var(--text); background: rgba(142, 163, 192, .1); }
+.modal__x svg { width: 18px; height: 18px; }
+.modal__body { padding: 18px 20px; overflow-y: auto; }
+.modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: flex-end;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--line);
+  background: rgba(7, 12, 24, .4);
+}
+.modal__foot .btn--danger { margin-right: auto; }
+@media (max-width: 520px) {
+  .modal { padding: 0; place-items: end stretch; }
+  .modal__panel { max-width: none; max-height: 94vh; border-radius: 20px 20px 0 0; }
+  .modal__foot { position: sticky; bottom: 0; }
+  .modal__foot .btn { flex: 1 1 auto; }
+  .modal__foot .btn--danger { flex: 0 0 100%; order: 2; margin-right: 0; }
+}
+
+/* ---------- detalhe ---------- */
+.kv { display: grid; grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line); }
+.kv__row { display: grid; gap: 3px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.kv__k { font-size: 12px; color: var(--muted-2); text-transform: uppercase; letter-spacing: .05em; }
+.kv__v { font-size: 14.5px; word-break: break-word; }
+.kv__v.mono { font-family: var(--mono); color: var(--accent); }
+.kv__v a { color: var(--accent-2); }
+.kv__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.detail-status { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.detail-status .select { flex: 1 1 160px; }
+
+/* ---------- conectar banco / senha ---------- */
+.steps { margin: 0 0 18px; padding-left: 20px; color: var(--muted); font-size: 13.5px; display: grid; gap: 6px; }
+.steps b { color: var(--text); }
+.steps code, .hint-code {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(142, 163, 192, .13);
+  color: #cfe6ff;
+}
+.callout {
+  display: flex;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 207, 253, .22);
+  background: rgba(0, 207, 253, .06);
+  color: #b9d9ee;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.callout svg { width: 17px; height: 17px; flex: none; color: var(--accent); margin-top: 1px; }
+.callout--warn { border-color: rgba(255, 196, 92, .3); background: rgba(255, 196, 92, .07); color: #ffd89b; }
+.callout--warn svg { color: var(--warn); }
+.callout--bad { border-color: rgba(255, 107, 129, .35); background: rgba(255, 107, 129, .08); color: #ffb7c2; }
+.callout--bad svg { color: var(--danger); }
+.callout--ok { border-color: rgba(46, 230, 168, .32); background: rgba(46, 230, 168, .08); color: #a8f2d6; }
+.callout--ok svg { color: var(--ok); }
+
+.mode-switch { display: grid; gap: 8px; margin-bottom: 16px; }
+.mode-opt {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: rgba(142, 163, 192, .04);
+  cursor: pointer;
+}
+.mode-opt input { margin-top: 3px; accent-color: var(--accent); width: 17px; height: 17px; flex: none; }
+.mode-opt b { display: block; font-size: 14px; }
+.mode-opt small { color: var(--muted); font-size: 12.5px; }
+.mode-opt:has(input:checked) { border-color: rgba(0, 207, 253, .55); background: rgba(0, 207, 253, .07); }
+
+/* ---------- toasts ---------- */
+.toasts {
+  position: fixed;
+  z-index: 120;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  width: min(92vw, 440px);
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 207, 253, .35);
+  background: rgba(10, 17, 32, .97);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .5);
+  font-size: 13.5px;
+  animation: toastIn .2s ease;
+}
+.toast svg { width: 17px; height: 17px; flex: none; color: var(--accent-2); margin-top: 1px; }
+.toast--bad { border-color: rgba(255, 107, 129, .5); }
+.toast--bad svg { color: var(--danger); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- utilidades ---------- */
+.mt-0 { margin-top: 0; }
+.mt-16 { margin-top: 16px; }
+.mb-0 { margin-bottom: 0; }
+.center { text-align: center; }
+.grow { flex: 1 1 auto; }
+.hint { font-size: 12.5px; color: var(--muted-2); }
+.strong { color: var(--text); font-weight: 600; }
+
+/* ---------- ajustes por largura ---------- */
+@media (max-width: 640px) {
+  .topbar { padding: 10px 14px; gap: 8px; }
+  .filters { flex-wrap: wrap; overflow: visible; }
+  .stats .stat:last-child { grid-column: 1 / -1; }
+  .brand__sub { display: none; }
+  .brand__mark { width: 36px; height: 36px; border-radius: 10px; }
+  .conn-hide-sm { display: none; }
+  .conn { padding: 0 10px; }
+  .main { padding: 18px 14px 48px; }
+  .toolbar { padding: 10px; }
+  .modal__body { padding: 16px; }
+}
+
+/* radio do modo de conexão */
+.mode-opt input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted-2);
+  background: transparent;
+  flex: none;
+}
+.mode-opt input[type="radio"]:checked {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 4.5px, transparent 5.5px);
+  box-shadow: 0 0 0 3px rgba(0, 207, 253, .13);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+</style>
+</head>
+<body>
+<svg class="sr-only" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <linearGradient id="tfgrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00cffd"/>
+      <stop offset="1" stop-color="#0fecd2"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-logo" viewBox="0 0 64 64">
+    <g fill="none" stroke="url(#tfgrad)" stroke-width="3.4">
+      <rect x="18.4" y="3.8" width="27.2" height="56.4" rx="6.6"/>
+    </g>
+    <g fill="url(#tfgrad)">
+      <rect x="29.2" y="30.2" width="5.6" height="12.6" rx="2.8"/>
+      <rect x="31.1" y="21.2" width="1.8" height="9"/>
+      <path d="M31.1 21.2h1.8L32 16.9z"/>
+      <circle cx="22.6" cy="22.4" r="1.8"/>
+      <circle cx="41.6" cy="26.4" r="1.8"/>
+      <circle cx="22.8" cy="40" r="1.8"/>
+      <circle cx="41.2" cy="44" r="1.8"/>
+    </g>
+  </symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 3l18 18"/>
+    <path d="M10.6 5.8A10.8 10.8 0 0112 5.5c6 0 9.5 6.5 9.5 6.5a17.6 17.6 0 01-3 3.8"/>
+    <path d="M6.4 6.9A17.5 17.5 0 002.5 12S6 18.5 12 18.5a10.4 10.4 0 004.3-.9"/>
+    <path d="M9.9 9.9a3 3 0 004.2 4.2"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+    <circle cx="11" cy="11" r="6.5"/>
+    <path d="M16 16l4.5 4.5"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12"/>
+    <path d="M7.5 10.5L12 15l4.5-4.5"/>
+    <path d="M4 19.5h16"/>
+  </symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 16V4"/>
+    <path d="M7.5 8.5L12 4l4.5 4.5"/>
+    <path d="M4 19.5h16"/>
+  </symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 18.5h10.5a3.75 3.75 0 00.5-7.47 5.75 5.75 0 00-11.1-1.4A4.3 4.3 0 007 18.5z"/>
+  </symbol>
+  <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="12" cy="6" rx="7.5" ry="3"/>
+    <path d="M4.5 6v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6"/>
+    <path d="M4.5 12v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>
+    <path d="M8 10.5V7.8a4 4 0 018 0v2.7"/>
+    <path d="M12 15v2"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/>
+    <path d="M9 12l2.2 2.2L15.5 10"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 5l7 7-7 7"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7h16"/>
+    <path d="M9.5 7V5.2A1.2 1.2 0 0110.7 4h2.6a1.2 1.2 0 011.2 1.2V7"/>
+    <path d="M6.5 7l.8 12a2 2 0 002 1.9h5.4a2 2 0 002-1.9L17.5 7"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M6 6l12 12M18 6L6 18"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 12.5l5 5 10-11"/>
+  </symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 4.5L21 19.5H3z"/>
+    <path d="M12 10v4"/>
+    <path d="M12 17h.01"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 11v5.5"/>
+    <path d="M12 7.8h.01"/>
+  </symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 11.5A8 8 0 105.6 7.4"/>
+    <path d="M4 4v4.5h4.5"/>
+  </symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 4.5H6.5A1.5 1.5 0 005 6v12a1.5 1.5 0 001.5 1.5H14"/>
+    <path d="M10 12h10"/>
+    <path d="M17 9l3 3-3 3"/>
+  </symbol>
+  <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2.2A9.75 9.75 0 003.57 17.1L2.2 21.8l4.86-1.28A9.75 9.75 0 1012 2.2zm0 1.9a7.85 7.85 0 016.6 12.1 7.85 7.85 0 01-11.9 1.7l-.33-.29-2.85.75.76-2.77-.3-.35A7.85 7.85 0 0112 4.1zm-3.1 3.4c-.2 0-.5.07-.75.35-.26.28-.98.96-.98 2.33s1 2.7 1.14 2.88c.14.19 1.9 3.02 4.7 4.12 2.33.92 2.8.74 3.3.69.5-.05 1.62-.66 1.85-1.3.23-.64.23-1.18.16-1.3-.07-.11-.26-.18-.54-.32-.28-.14-1.62-.8-1.87-.89-.25-.09-.43-.14-.61.14-.18.28-.7.9-.86 1.08-.16.18-.32.2-.6.07-.28-.14-1.16-.43-2.2-1.37-.82-.73-1.37-1.63-1.53-1.9-.16-.28-.02-.43.12-.57.14-.14.32-.37.46-.55.14-.18.19-.31.28-.51.09-.19.05-.36-.02-.5-.07-.14-.6-1.5-.83-2.04-.21-.5-.43-.51-.6-.52z"/>
+  </symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="8" cy="8" r="4"/>
+    <path d="M11 11l9 9"/>
+    <path d="M16.5 16.5l2-2"/>
+  </symbol>
+  <symbol id="i-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 13.5L6 5.2A2 2 0 018 3.8h8a2 2 0 012 .9l2.5 8.3"/>
+    <path d="M3.5 13.5h5l1 2.5h5l1-2.5h5v4.6a2 2 0 01-2 2H5.5a2 2 0 01-2-2z"/>
+  </symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 6h16M7 12h10M10 18h4"/>
+  </symbol>
+</svg>
+
+<!-- ======================= primeiro acesso ======================= -->
+<div class="auth" id="screen-setup" hidden>
+  <div class="auth__card">
+    <div class="auth__head">
+      <div class="brand">
+        <span class="brand__mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+        <span>
+          <span class="brand__name">Tech Full</span>
+          <span class="brand__sub">Painel do vendedor</span>
+        </span>
+      </div>
+      <div>
+        <h1 class="auth__title">Defina a senha do painel</h1>
+        <p class="auth__text">Este painel fica neste navegador. A senha protege a lista de pedidos da loja.</p>
+      </div>
+    </div>
+
+    <form id="setup-form" novalidate>
+      <div class="field field--pwd">
+        <label for="setup-pass">Senha (mínimo 6 caracteres)</label>
+        <input class="input" type="password" id="setup-pass" autocomplete="new-password" minlength="6"
+               aria-describedby="setup-hint setup-error" required>
+        <button class="pwd-toggle" type="button" data-toggle-pass="setup-pass" aria-label="Mostrar senha" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-eye"/></svg>
+        </button>
+      </div>
+      <div class="field field--pwd">
+        <label for="setup-pass2">Repita a senha</label>
+        <input class="input" type="password" id="setup-pass2" autocomplete="new-password" minlength="6"
+               aria-describedby="setup-error" required>
+        <button class="pwd-toggle" type="button" data-toggle-pass="setup-pass2" aria-label="Mostrar senha" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-eye"/></svg>
+        </button>
+      </div>
+      <p class="field__hint" id="setup-hint">Use algo que só você saiba. Dá para trocar depois dentro do painel.</p>
+      <p class="field__error" id="setup-error" role="alert" aria-live="polite"></p>
+
+      <button class="btn btn--primary btn--block mt-16" type="submit" id="setup-btn">
+        <svg aria-hidden="true"><use href="#i-shield"/></svg>
+        Criar senha e entrar
+      </button>
+    </form>
+
+    <div class="auth__foot">
+      <span><svg width="13" height="13" style="vertical-align:-2px" aria-hidden="true"><use href="#i-lock"/></svg> Senha com PBKDF2, sessão de 8 horas</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= entrar ======================= -->
+<div class="auth" id="screen-login" hidden>
+  <div class="auth__card">
+    <div class="auth__head">
+      <div class="brand">
+        <span class="brand__mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+        <span>
+          <span class="brand__name">Tech Full</span>
+          <span class="brand__sub">Painel do vendedor</span>
+        </span>
+      </div>
+      <div>
+        <h1 class="auth__title">Entrar no painel</h1>
+        <p class="auth__text">Informe a senha que você definiu neste navegador.</p>
+      </div>
+    </div>
+
+    <form id="login-form" novalidate>
+      <div class="field field--pwd">
+        <label for="login-pass">Senha</label>
+        <input class="input" type="password" id="login-pass" autocomplete="current-password"
+               aria-describedby="login-error" required>
+        <button class="pwd-toggle" type="button" data-toggle-pass="login-pass" aria-label="Mostrar senha" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-eye"/></svg>
+        </button>
+      </div>
+      <p class="field__error" id="login-error" role="alert" aria-live="polite"></p>
+      <p class="auth__notice" id="login-lock" hidden></p>
+
+      <button class="btn btn--primary btn--block mt-16" type="submit" id="login-btn">
+        <svg aria-hidden="true"><use href="#i-lock"/></svg>
+        Entrar
+      </button>
+    </form>
+
+    <div class="auth__foot">
+      <button class="auth__link" type="button" id="reset-pass">Esqueci a senha</button>
+      <span>Pedidos guardados neste navegador</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= painel ======================= -->
+<div class="app" id="screen-app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+      <span>
+        <span class="brand__name">Tech Full</span>
+        <span class="brand__sub">Painel do vendedor</span>
+      </span>
+    </div>
+    <div class="topbar__spacer"></div>
+    <div class="topbar__actions">
+      <button class="conn conn--local" type="button" id="btn-conn" aria-label="Conexão do banco: local. Abrir conexão">
+        <span class="conn__dot" aria-hidden="true"></span>
+        <span id="conn-label">Local</span>
+      </button>
+      <button class="btn btn--ghost btn--sm" type="button" id="btn-refresh" aria-label="Atualizar pedidos">
+        <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+        <span class="conn-hide-sm">Atualizar</span>
+      </button>
+      <button class="btn btn--ghost btn--sm" type="button" id="btn-logout">
+        <svg aria-hidden="true"><use href="#i-logout"/></svg>
+        Sair
+      </button>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+    <div class="page-head">
+      <div>
+        <h1>Pedidos</h1>
+        <p id="orders-sub">Acompanhe os orçamentos que chegam pelo site da Tech Full.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn--primary" type="button" id="btn-new">
+          <svg aria-hidden="true"><use href="#i-plus"/></svg>
+          Novo pedido
+        </button>
+        <button class="btn" type="button" id="btn-db">
+          <svg aria-hidden="true"><use href="#i-db"/></svg>
+          Conectar banco
+        </button>
+      </div>
+    </div>
+
+    <section class="stats" aria-label="Contadores de pedidos">
+      <button class="stat stat--all" type="button" data-filter="todos" aria-pressed="true">
+        <span class="stat__label">Total</span>
+        <span class="stat__num" id="c-todos">0</span>
+      </button>
+      <button class="stat stat--novo" type="button" data-filter="novo" aria-pressed="false">
+        <span class="stat__label">Novos</span>
+        <span class="stat__num" id="c-novo">0</span>
+      </button>
+      <button class="stat stat--analise" type="button" data-filter="analise" aria-pressed="false">
+        <span class="stat__label">Em análise</span>
+        <span class="stat__num" id="c-analise">0</span>
+      </button>
+      <button class="stat stat--aprovado" type="button" data-filter="aprovado" aria-pressed="false">
+        <span class="stat__label">Aprovados</span>
+        <span class="stat__num" id="c-aprovado">0</span>
+      </button>
+      <button class="stat stat--concluido" type="button" data-filter="concluido" aria-pressed="false">
+        <span class="stat__label">Concluídos</span>
+        <span class="stat__num" id="c-concluido">0</span>
+      </button>
+    </section>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <label class="sr-only" for="q">Buscar pedidos</label>
+        <input class="input" type="search" id="q" placeholder="Buscar nome, protocolo, modelo…" autocomplete="off">
+      </div>
+      <div class="filters" role="group" aria-label="Filtrar por status">
+        <button class="chip" type="button" data-filter="todos" aria-pressed="true">Todos</button>
+        <button class="chip" type="button" data-filter="novo" aria-pressed="false">Novo</button>
+        <button class="chip" type="button" data-filter="analise" aria-pressed="false">Em análise</button>
+        <button class="chip" type="button" data-filter="aprovado" aria-pressed="false">Aprovado</button>
+        <button class="chip" type="button" data-filter="concluido" aria-pressed="false">Concluído</button>
+        <button class="chip" type="button" data-filter="cancelado" aria-pressed="false">Cancelado</button>
+      </div>
+      <div class="toolbar__actions">
+        <button class="btn btn--sm" type="button" id="btn-export">
+          <svg aria-hidden="true"><use href="#i-download"/></svg>
+          CSV
+        </button>
+        <button class="btn btn--sm" type="button" id="btn-import">
+          <svg aria-hidden="true"><use href="#i-upload"/></svg>
+          Importar
+        </button>
+        <button class="btn btn--sm" type="button" id="btn-pass">
+          <svg aria-hidden="true"><use href="#i-key"/></svg>
+          Trocar senha
+        </button>
+      </div>
+    </div>
+
+    <div id="list-wrap" aria-live="polite" aria-busy="false">
+      <div class="order__header" aria-hidden="true">
+        <span>Protocolo</span><span>Cliente</span><span>Aparelho e defeito</span><span>Recebido</span><span>Status</span>
+      </div>
+      <div class="orders" id="orders"></div>
+    </div>
+
+    <div class="list-foot">
+      <span id="list-count">0 pedidos</span>
+      <span id="list-source">Modo local — pedidos guardados neste navegador</span>
+    </div>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div id="modal-root"></div>
+<input type="file" id="file-import" accept=".csv,.json,text/csv,application/json" hidden>
+
+<script>
+/* ==========================================================================
+   Tech Full — painel do vendedor
+   Arquivo único: autenticação (PBKDF2), Store (Supabase / local), pedidos.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------------- utils */
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  var KEYS = {
+    auth: "tf_painel_auth",
+    session: "tf_painel_sessao",
+    lock: "tf_painel_bloqueio",
+    cfg: "tf_painel_cfg",
+    sbToken: "tf_painel_sb_token",
+    siteLocal: "tf_pedidos_site",
+    fallback: "tf_painel_pedidos",
+    seq: "tf_protocolo_seq"
+  };
+
+  var ITER = 200000;
+  var SESSION_MS = 8 * 60 * 60 * 1000; // sessão de 8 horas
+  var MAX_ERRORS = 5;
+  var LOCK_MS = 60 * 1000;
+  var SB_SCHEMA_URL = "https://github.com/negoazdeouro/painel-techfull/blob/main/schema.sql";
+
+  var STATUS = {
+    novo: { label: "Novo", cls: "pill--novo" },
+    analise: { label: "Em análise", cls: "pill--analise" },
+    aprovado: { label: "Aprovado", cls: "pill--aprovado" },
+    concluido: { label: "Concluído", cls: "pill--concluido" },
+    cancelado: { label: "Cancelado", cls: "pill--cancelado" }
+  };
+  var STATUS_ORDER = ["novo", "analise", "aprovado", "concluido", "cancelado"];
+
+  var SERVICOS = {
+    tela: "Tela / toque",
+    bateria: "Bateria",
+    placa: "Placa / não liga",
+    camera: "Câmera",
+    som: "Áudio",
+    carga: "Carga / conector",
+    dados: "Recuperação de dados",
+    outro: "Outro"
+  };
+
+  function readJSON(key, def) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : def;
+    } catch (e) { return def; }
+  }
+  function writeJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+  function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function norm(v) {
+    return String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  }
+
+  function digits(v) { return String(v == null ? "" : v).replace(/\D/g, ""); }
+
+  function onlyDigits11(v) { return digits(v).slice(0, 11); }
+
+  function fmtPhone(v) {
+    var d = onlyDigits11(v);
+    if (d.length === 11) return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
+    if (d.length === 10) return "(" + d.slice(0, 2) + ") " + d.slice(2, 6) + "-" + d.slice(6);
+    return String(v || "").trim();
+  }
+
+  function fmtDate(iso, short) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "—";
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    var data = pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + (short ? String(d.getFullYear()).slice(2) : d.getFullYear());
+    var hora = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    return short ? data + " " + hora : data + " às " + hora;
+  }
+
+  function byDateDesc(a, b) {
+    return String(b.criado_em || "").localeCompare(String(a.criado_em || ""));
+  }
+
+  function toast(msg, kind) {
+    var wrap = $("#toasts");
+    if (!wrap) return;
+    var el = document.createElement("div");
+    el.className = "toast" + (kind === "bad" ? " toast--bad" : "");
+    el.innerHTML = '<svg aria-hidden="true"><use href="#' + (kind === "bad" ? "i-alert" : "i-check") + '"/></svg><span></span>';
+    el.querySelector("span").textContent = msg;
+    wrap.appendChild(el);
+    window.setTimeout(function () {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(6px)";
+      el.style.transition = "opacity .2s, transform .2s";
+      window.setTimeout(function () { el.remove(); }, 220);
+    }, kind === "bad" ? 5200 : 3200);
+  }
+
+  /* ---------------------------------------------------------------- crypto */
+  function hasSubtle() {
+    return !!(window.crypto && window.crypto.subtle && window.crypto.subtle.deriveBits && window.TextEncoder);
+  }
+
+  function bytesToB64(buf) {
+    var bytes = new Uint8Array(buf), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64ToBytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function pbkdf2(password, saltB64, iter) {
+    var enc = new TextEncoder();
+    var key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+    var bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: b64ToBytes(saltB64), iterations: iter || ITER, hash: "SHA-256" },
+      key, 256
+    );
+    return bytesToB64(bits);
+  }
+
+  async function makeHash(password) {
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var saltB64 = bytesToB64(salt);
+    var hash = await pbkdf2(password, saltB64, ITER);
+    return { ver: 1, alg: "PBKDF2-SHA256", iter: ITER, salt: saltB64, hash: hash, criado_em: new Date().toISOString() };
+  }
+
+  function sameBytes(a, b) {
+    if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+
+  /* ---------------------------------------------------------------- auth */
+  var Auth = {
+    data: function () { return readJSON(KEYS.auth, null); },
+    has: function () { var d = readJSON(KEYS.auth, null); return !!(d && d.hash && d.salt); },
+    setup: async function (password) {
+      var rec = await makeHash(password);
+      writeJSON(KEYS.auth, rec);
+      Auth.startSession();
+      return rec;
+    },
+    verify: async function (password) {
+      var d = readJSON(KEYS.auth, null);
+      if (!d || !d.hash) return false;
+      var hash = await pbkdf2(password, d.salt, d.iter || ITER);
+      return sameBytes(hash, d.hash);
+    },
+    startSession: function () { writeJSON(KEYS.session, { exp: Date.now() + SESSION_MS }); },
+    sessionValid: function () {
+      var s = readJSON(KEYS.session, null);
+      return !!(s && s.exp && s.exp > Date.now());
+    },
+    endSession: function () { drop(KEYS.session); }
+  };
+
+  var Lock = {
+    get: function () { return readJSON(KEYS.lock, { n: 0, until: 0 }); },
+    remaining: function () {
+      var l = Lock.get();
+      return l.until && l.until > Date.now() ? Math.ceil((l.until - Date.now()) / 1000) : 0;
+    },
+    fail: function () {
+      var l = Lock.get();
+      if (l.until && l.until > Date.now()) return Lock.remaining();
+      var n = (l.n || 0) + 1;
+      if (n >= MAX_ERRORS) {
+        writeJSON(KEYS.lock, { n: 0, until: Date.now() + LOCK_MS });
+        return Math.ceil(LOCK_MS / 1000);
+      }
+      writeJSON(KEYS.lock, { n: n, until: 0 });
+      return 0;
+    },
+    clear: function () { drop(KEYS.lock); }
+  };
+
+  /* ------------------------------------------------------------ protocolo */
+  function nextProtocol() {
+    var n = parseInt(localStorage.getItem(KEYS.seq) || "0", 10);
+    if (!isFinite(n) || n < 0) n = 0;
+    n += 1;
+    try { localStorage.setItem(KEYS.seq, String(n)); } catch (e) {}
+    return "TF-" + String(n).padStart(4, "0");
+  }
+
+  /* -------------------------------------------------------------- pedidos */
+  function normalizeStatus(v) {
+    var s = norm(v);
+    if (!s) return "novo";
+    if (s.indexOf("anal") === 0) return "analise";
+    if (s.indexOf("aprov") === 0) return "aprovado";
+    if (s.indexOf("conclu") === 0 || s.indexOf("finaliz") === 0 || s.indexOf("entreg") === 0) return "concluido";
+    if (s.indexOf("cancel") === 0) return "cancelado";
+    if (s.indexOf("novo") === 0 || s.indexOf("new") === 0) return "novo";
+    return "novo";
+  }
+
+  function normalizePedido(p) {
+    p = p || {};
+    var servico = p.servico ? String(p.servico).trim() : "";
+    var defeito = p.defeito ? String(p.defeito).trim() : "";
+    var skey = norm(servico || defeito);
+    if (!servico && SERVICOS[skey]) servico = skey;
+    if (defeito && SERVICOS[norm(defeito)] && !p.servico) defeito = SERVICOS[norm(defeito)];
+    return {
+      id: p.id || uid(),
+      protocolo: p.protocolo ? String(p.protocolo).trim().toUpperCase() : "",
+      criado_em: p.criado_em ? String(p.criado_em) : new Date().toISOString(),
+      nome: p.nome ? String(p.nome).trim() : "",
+      whatsapp: p.whatsapp ? fmtPhone(p.whatsapp) : "",
+      modelo: p.modelo ? String(p.modelo).trim() : "",
+      defeito: defeito,
+      servico: servico,
+      status: normalizeStatus(p.status),
+      origem: p.origem ? String(p.origem).trim().toLowerCase() : "site"
+    };
+  }
+
+  function servicoLabel(p) {
+    var k = norm(p.servico);
+    if (SERVICOS[k]) return SERVICOS[k];
+    return p.servico || "—";
+  }
+
+  function waLink(phone) {
+    var d = digits(phone);
+    if (!d) return "";
+    if (d.length <= 11) d = "55" + d;
+    return "https://wa.me/" + d;
+  }
+
+  /* ------------------------------------------------------------ IndexedDB */
+  var DB_NAME = "techfull_painel";
+  var DB_STORE = "pedidos";
+  var DB_VER = 1;
+  var idbBroken = false;
+
+  function idbOpen() {
+    return new Promise(function (resolve, reject) {
+      if (!("indexedDB" in window) || idbBroken) { reject(new Error("sem_indexeddb")); return; }
+      var req;
+      try { req = indexedDB.open(DB_NAME, DB_VER); } catch (e) { idbBroken = true; reject(e); return; }
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: "id" });
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error("idb")); };
+      req.onblocked = function () { reject(new Error("idb_bloqueado")); };
+    });
+  }
+
+  function idbTx(mode, fn) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx, store;
+        try {
+          tx = db.transaction(DB_STORE, mode);
+          store = tx.objectStore(DB_STORE);
+        } catch (e) { reject(e); return; }
+        var out;
+        try { out = fn(store); } catch (e) { reject(e); return; }
+        tx.oncomplete = function () { resolve(out && out.result !== undefined ? out.result : out); };
+        tx.onerror = function () { reject(tx.error || new Error("idb_tx")); };
+        tx.onabort = function () { reject(tx.error || new Error("idb_abort")); };
+      });
+    });
+  }
+
+  async function idbAll() {
+    return idbTx("readonly", function (store) {
+      var req = store.getAll();
+      return { get result() { return req.result || []; } };
+    });
+  }
+  function idbPut(obj) {
+    return idbTx("readwrite", function (store) { store.put(obj); return { result: obj }; });
+  }
+  function idbDelete(id) {
+    return idbTx("readwrite", function (store) { store.delete(id); return { result: id }; });
+  }
+
+  /* ---------------------------------------------------------- adaptador local */
+  function localAdapter() {
+    var fallbackMode = false;
+
+    function readFallback() { return readJSON(KEYS.fallback, []); }
+    function writeFallback(list) { writeJSON(KEYS.fallback, list); }
+
+    async function all() {
+      if (!fallbackMode) {
+        try { return await idbAll(); }
+        catch (e) { fallbackMode = true; }
+      }
+      return readFallback();
+    }
+
+    async function put(obj) {
+      if (!fallbackMode) {
+        try { await idbPut(obj); return; } catch (e) { fallbackMode = true; }
+      }
+      var list = readFallback().filter(function (x) { return x.id !== obj.id; });
+      list.push(obj);
+      writeFallback(list);
+    }
+
+    async function del(id) {
+      if (!fallbackMode) {
+        try { await idbDelete(id); return; } catch (e) { fallbackMode = true; }
+      }
+      writeFallback(readFallback().filter(function (x) { return x.id !== id; }));
+    }
+
+    return {
+      kind: "local",
+      label: "Local",
+      async list() {
+        var items = await all();
+        // ponte com o site público (mesma origem): pedidos que a home gravou no navegador
+        var bridge = readJSON(KEYS.siteLocal, []);
+        if (Array.isArray(bridge) && bridge.length) {
+          var known = {};
+          items.forEach(function (i) { if (i.protocolo) known[i.protocolo] = 1; });
+          for (var i = 0; i < bridge.length; i++) {
+            var raw = bridge[i];
+            if (!raw || !raw.protocolo || known[raw.protocolo]) continue;
+            var p = normalizePedido(raw);
+            if (!p.protocolo) p.protocolo = nextProtocol();
+            p.origem = "site";
+            await put(p);
+            known[p.protocolo] = 1;
+            items.push(p);
+          }
+        }
+        return items.map(normalizePedido).sort(byDateDesc);
+      },
+      async add(p) {
+        var obj = normalizePedido(p);
+        if (!obj.protocolo) obj.protocolo = nextProtocol();
+        if (!obj.criado_em) obj.criado_em = new Date().toISOString();
+        await put(obj);
+        return obj;
+      },
+      async update(id, patch) {
+        var items = await all();
+        var cur = null;
+        for (var i = 0; i < items.length; i++) { if (items[i].id === id) { cur = items[i]; break; } }
+        if (!cur) throw new Error("Pedido não encontrado neste navegador.");
+        var next = normalizePedido(Object.assign({}, cur, patch, { id: id }));
+        await put(next);
+        return next;
+      },
+      async remove(id) { await del(id); return true; }
+    };
+  }
+
+  /* ------------------------------------------------------- adaptador Supabase */
+  function sbAuthError(msg) {
+    var err = new Error(msg || "Entre com o e-mail e a senha do Supabase para ler os pedidos.");
+    err.code = "auth";
+    return err;
+  }
+
+  function readSbToken() {
+    try {
+      var raw = sessionStorage.getItem(KEYS.sbToken);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function saveSbToken(t) {
+    try {
+      if (t) sessionStorage.setItem(KEYS.sbToken, JSON.stringify(t));
+      else sessionStorage.removeItem(KEYS.sbToken);
+    } catch (e) {}
+  }
+
+  function supabaseAdapter(cfg) {
+    var base = String(cfg.url || "").replace(/\/+$/, "");
+    var key = String(cfg.key || "");
+    var tok = readSbToken();
+
+    function apiKeyHeaders(extra) {
+      return Object.assign({ apikey: key, "Content-Type": "application/json" }, extra || {});
+    }
+
+    async function grant(bodyParam) {
+      var r = await fetch(base + "/auth/v1/token?grant_type=" + bodyParam.grant_type, {
+        method: "POST",
+        headers: apiKeyHeaders(),
+        body: JSON.stringify(bodyParam.body)
+      });
+      var data = null;
+      try { data = await r.json(); } catch (e) {}
+      if (!r.ok) {
+        var msg = (data && (data.error_description || data.msg || data.error)) || "Login no Supabase falhou.";
+        throw new Error(msg);
+      }
+      tok = {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        exp: Date.now() + ((data.expires_in || 3600) * 1000)
+      };
+      saveSbToken(tok);
+      return tok.access_token;
+    }
+
+    async function login(email, password) {
+      if (!email || !password) throw new Error("Informe o e-mail e a senha do usuário do Supabase.");
+      return grant({ grant_type: "password", body: { email: email, password: password } });
+    }
+
+    async function refresh() {
+      if (!tok || !tok.refresh_token) throw sbAuthError();
+      return grant({ grant_type: "refresh_token", body: { refresh_token: tok.refresh_token } });
+    }
+
+    async function token() {
+      if (tok && tok.exp && tok.exp - 30000 > Date.now()) return tok.access_token;
+      if (tok && tok.refresh_token) {
+        try { return await refresh(); } catch (e) { /* cai no erro abaixo */ }
+      }
+      throw sbAuthError();
+    }
+
+    async function req(path, opts) {
+      opts = opts || {};
+      var headers = apiKeyHeaders(opts.headers || {});
+      if (opts.auth !== false) headers.Authorization = "Bearer " + (await token());
+      else headers.Authorization = "Bearer " + key;
+      var r = await fetch(base + "/rest/v1/" + path, {
+        method: opts.method || "GET",
+        headers: headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      });
+      if (r.status === 401 || r.status === 403) {
+        var detail = "";
+        try { detail = (await r.json()).message || ""; } catch (e) {}
+        var err = sbAuthError(
+          "O banco recusou a leitura (" + r.status + "). Entre com o e-mail e a senha do Supabase em Conectar banco." +
+          (detail ? " Detalhe: " + detail : "")
+        );
+        throw err;
+      }
+      if (!r.ok) {
+        var txt = "";
+        try { txt = await r.text(); } catch (e) {}
+        throw new Error("O banco respondeu " + r.status + ". " + (txt ? txt.slice(0, 180) : ""));
+      }
+      if (r.status === 204) return null;
+      try { return await r.json(); } catch (e) { return null; }
+    }
+
+    return {
+      kind: "supabase",
+      label: "Nuvem",
+      connect: login,
+      async count() {
+        var r = await fetch(base + "/rest/v1/pedidos?select=protocolo&limit=1", {
+          headers: Object.assign(apiKeyHeaders({ Prefer: "count=exact" }), { Authorization: "Bearer " + (await token()) })
+        });
+        if (!r.ok) throw sbAuthError("O banco recusou a leitura (" + r.status + ").");
+        var range = r.headers.get("content-range") || "";
+        var total = parseInt((range.split("/")[1] || "0"), 10);
+        return isFinite(total) ? total : null;
+      },
+      async list() {
+        var rows = await req("pedidos?select=*&order=criado_em.desc&limit=1000");
+        return (rows || []).map(normalizePedido);
+      },
+      async add(p) {
+        var obj = normalizePedido(p);
+        var body = {
+          nome: obj.nome,
+          whatsapp: obj.whatsapp,
+          modelo: obj.modelo,
+          defeito: obj.defeito,
+          servico: obj.servico,
+          status: obj.status,
+          origem: obj.origem
+        };
+        var hasSession = !!(tok && tok.access_token);
+
+        if (!hasSession) {
+          // sem login: grava pela função pública e recebe o protocolo de volta
+          var proto = await fetch(base + "/rest/v1/rpc/criar_pedido", {
+            method: "POST",
+            headers: apiKeyHeaders({ Authorization: "Bearer " + key }),
+            body: JSON.stringify({
+              p_nome: obj.nome,
+              p_whatsapp: obj.whatsapp,
+              p_modelo: obj.modelo,
+              p_defeito: obj.defeito,
+              p_servico: obj.servico,
+              p_origem: obj.origem
+            })
+          }).then(function (r) {
+            if (!r.ok) throw new Error("O banco recusou o pedido (" + r.status + ").");
+            return r.json();
+          }).then(function (d) {
+            return typeof d === "string" ? d : (d && (d.criar_pedido || d.protocolo)) || "";
+          });
+          return normalizePedido(Object.assign({}, obj, { protocolo: proto || obj.protocolo }));
+        }
+
+        if (obj.protocolo) body.protocolo = obj.protocolo;
+        if (obj.criado_em) body.criado_em = obj.criado_em;
+        var rows = await req("pedidos?select=*", {
+          method: "POST",
+          body: body,
+          auth: true,
+          headers: { Prefer: "return=representation" }
+        });
+        return normalizePedido((rows && rows[0]) || body);
+      },
+      async update(id, patch) {
+        var clean = {};
+        ["nome", "whatsapp", "modelo", "defeito", "servico", "status", "origem", "protocolo"].forEach(function (k) {
+          if (patch[k] !== undefined) clean[k] = patch[k];
+        });
+        var rows = await req("pedidos?id=eq." + encodeURIComponent(id) + "&select=*", {
+          method: "PATCH",
+          body: clean,
+          headers: { Prefer: "return=representation" }
+        });
+        if (!rows || !rows.length) throw new Error("O banco não encontrou esse pedido para atualizar.");
+        return normalizePedido(rows[0]);
+      },
+      async remove(id) {
+        await req("pedidos?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+        return true;
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------------ Store */
+  var Store = {
+    cfg: readJSON(KEYS.cfg, { mode: "local", url: "", key: "", email: "" }),
+    adapter: null,
+    init: function () {
+      var c = Store.cfg || {};
+      if (c.mode === "supabase" && c.url && c.key) Store.adapter = supabaseAdapter(c);
+      else Store.adapter = localAdapter();
+      return Store.adapter;
+    },
+    save: function (next) {
+      Store.cfg = Object.assign({ mode: "local", url: "", key: "", email: "" }, next || {});
+      writeJSON(KEYS.cfg, Store.cfg);
+      return Store.init();
+    },
+    isCloud: function () { return !!(Store.cfg && Store.cfg.mode === "supabase" && Store.cfg.url && Store.cfg.key); }
+  };
+
+  /* ----------------------------------------------------------------- estado */
+  var state = {
+    orders: [],
+    filter: "todos",
+    q: "",
+    loading: false,
+    lastError: null
+  };
+
+  /* ------------------------------------------------------------------ telas */
+  function showScreen(id) {
+    ["screen-setup", "screen-login", "screen-app"].forEach(function (s) {
+      var el = document.getElementById(s);
+      if (el) el.hidden = (s !== id);
+    });
+  }
+
+  function connSet(kind, label) {
+    var btn = $("#btn-conn");
+    if (!btn) return;
+    btn.className = "conn conn--" + kind;
+    $("#conn-label").textContent = label;
+    btn.setAttribute("aria-label", "Conexão do banco: " + label + ". Abrir conexão");
+  }
+
+  /* ------------------------------------------------------------------ modais */
+  var modalEl = null;
+  var modalReturn = null;
+
+  function closeModal() {
+    if (modalEl) { modalEl.remove(); modalEl = null; }
+    if (modalReturn && modalReturn.focus) { try { modalReturn.focus(); } catch (e) {} }
+    modalReturn = null;
+  }
+
+  function openModal(opts) {
+    closeModal();
+    modalReturn = document.activeElement;
+
+    var wrap = document.createElement("div");
+    wrap.className = "modal";
+    wrap.innerHTML =
+      '<div class="modal__panel' + (opts.size === "sm" ? " modal__panel--sm" : "") + '" role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
+        '<div class="modal__head">' +
+          '<div><h2 id="modal-title"></h2><p class="modal__sub"></p></div>' +
+          '<button class="modal__x" type="button" aria-label="Fechar"><svg aria-hidden="true"><use href="#i-close"/></svg></button>' +
+        '</div>' +
+        '<div class="modal__body"></div>' +
+        '<div class="modal__foot"></div>' +
+      '</div>';
+
+    var panel = wrap.firstElementChild;
+    panel.querySelector("#modal-title").textContent = opts.title || "";
+    var sub = panel.querySelector(".modal__sub");
+    if (opts.sub) sub.textContent = opts.sub; else sub.remove();
+
+    var body = panel.querySelector(".modal__body");
+    if (typeof opts.body === "string") body.innerHTML = opts.body;
+    else if (opts.body) body.appendChild(opts.body);
+
+    var foot = panel.querySelector(".modal__foot");
+    (opts.actions || []).forEach(function (a) {
+      var b;
+      if (a.href) {
+        b = document.createElement("a");
+        b.href = a.href; b.target = "_blank"; b.rel = "noopener";
+      } else {
+        b = document.createElement("button");
+        b.type = "button";
+      }
+      b.className = "btn " + (a.cls || "");
+      if (a.id) b.id = a.id;
+      b.innerHTML = (a.icon ? '<svg aria-hidden="true"><use href="#' + a.icon + '"/></svg>' : "") + "<span></span>";
+      b.querySelector("span").textContent = a.label;
+      if (a.onClick) b.addEventListener("click", function (ev) { a.onClick(ev, b); });
+      foot.appendChild(b);
+    });
+    if (!(opts.actions || []).length) foot.remove();
+
+    wrap.addEventListener("mousedown", function (e) { if (e.target === wrap) closeModal(); });
+    panel.querySelector(".modal__x").addEventListener("click", closeModal);
+    panel.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.stopPropagation(); closeModal(); return; }
+      if (e.key !== "Tab") return;
+      var f = $$('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', panel)
+        .filter(function (el) { return el.offsetParent !== null || el === document.activeElement; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    $("#modal-root").appendChild(wrap);
+    modalEl = wrap;
+    var focusTarget = opts.focus ? panel.querySelector(opts.focus) : panel.querySelector(".modal__body input, .modal__body select, .modal__body textarea, .modal__x");
+    if (focusTarget && focusTarget.focus) window.setTimeout(function () { focusTarget.focus(); }, 30);
+
+    if (opts.onMount) opts.onMount(panel, { close: closeModal, body: body, foot: foot });
+    return { close: closeModal, panel: panel, body: body, foot: foot };
+  }
+
+  /* -------------------------------------------------------------- render list */
+  function currentList() {
+    var q = norm(state.q);
+    return state.orders.filter(function (o) {
+      if (state.filter !== "todos" && o.status !== state.filter) return false;
+      if (!q) return true;
+      return norm([o.protocolo, o.nome, o.whatsapp, o.modelo, o.defeito, o.servico, o.status].join(" ")).indexOf(q) >= 0;
+    });
+  }
+
+  function orderRowHTML(o) {
+    var st = STATUS[o.status] || STATUS.novo;
+    return '<button class="order" type="button" data-id="' + esc(o.id) + '" aria-label="Abrir pedido ' + esc(o.protocolo) + ' de ' + esc(o.nome) + '">' +
+      '<span class="order__proto">' + esc(o.protocolo || "—") + '</span>' +
+      '<span class="order__name">' + esc(o.nome || "Sem nome") + '</span>' +
+      '<span class="order__meta">' +
+        '<span class="order__model">' + esc(o.modelo || "—") + '</span>' +
+        '<span class="order__def">' + esc(o.defeito || servicoLabel(o)) + '</span>' +
+        '<span class="order__wa">' + esc(o.whatsapp) + '</span>' +
+      '</span>' +
+      '<span class="order__date">' + esc(fmtDate(o.criado_em, true)) + '</span>' +
+      '<span class="order__side">' +
+        '<span class="pill ' + st.cls + '">' + st.label + '</span>' +
+        '<svg class="order__chev" aria-hidden="true"><use href="#i-arrow"/></svg>' +
+      '</span>' +
+    '</button>';
+  }
+
+  function emptyHTML() {
+    if (state.orders.length === 0) {
+      var local = !Store.isCloud();
+      return '<div class="empty">' +
+        '<span class="empty__ico"><svg aria-hidden="true"><use href="#i-empty"/></svg></span>' +
+        '<h2>Nenhum pedido ainda</h2>' +
+        '<p>' + (local
+          ? "Os pedidos enviados pelo site da Tech Full aparecem aqui quando o painel está conectado ao banco (ou, neste navegador, em modo local). Você também pode incluir um pedido manualmente."
+          : "Assim que alguém enviar o formulário da home, o pedido cai aqui automaticamente. Você também pode incluir um pedido manualmente.") +
+        '</p>' +
+        '<div class="empty__actions">' +
+          '<button class="btn btn--primary" type="button" data-act="new"><svg aria-hidden="true"><use href="#i-plus"/></svg>Novo pedido</button>' +
+          '<button class="btn" type="button" data-act="db"><svg aria-hidden="true"><use href="#i-db"/></svg>Conectar banco</button>' +
+          '<button class="btn" type="button" data-act="import"><svg aria-hidden="true"><use href="#i-upload"/></svg>Importar</button>' +
+        '</div>' +
+      '</div>';
+    }
+    return '<div class="empty">' +
+      '<span class="empty__ico"><svg aria-hidden="true"><use href="#i-filter"/></svg></span>' +
+      '<h2>Nenhum pedido com esse filtro</h2>' +
+      '<p>Tente outra palavra na busca ou volte para todos os pedidos.</p>' +
+      '<div class="empty__actions"><button class="btn" type="button" data-act="clear">Limpar busca e filtros</button></div>' +
+    '</div>';
+  }
+
+  function errorHTML() {
+    var e = state.lastError;
+    return '<div class="callout callout--bad" role="alert" style="margin-bottom:12px">' +
+      '<svg aria-hidden="true"><use href="#i-alert"/></svg>' +
+      '<span><b>Não consegui ler os pedidos.</b> ' + esc(e && e.message ? e.message : "Verifique a conexão com o banco.") +
+      ' <button class="auth__link" type="button" data-act="db">Abrir Conectar banco</button></span>' +
+    '</div>';
+  }
+
+  function renderList() {
+    var wrap = $("#orders");
+    if (!wrap) return;
+    var list = currentList();
+    var html = "";
+
+    if (state.lastError && Store.isCloud()) html += errorHTML();
+
+    if (!list.length) {
+      $("#list-wrap").querySelector(".order__header").style.display = "none";
+      wrap.innerHTML = html + emptyHTML();
+    } else {
+      $("#list-wrap").querySelector(".order__header").style.display = "";
+      wrap.innerHTML = html + list.map(orderRowHTML).join("");
+      $$(".order", wrap).forEach(function (btn) {
+        btn.addEventListener("click", function () { openDetail(btn.getAttribute("data-id")); });
+      });
+    }
+
+    var n = list.length;
+    $("#list-count").textContent = n + (n === 1 ? " pedido" : " pedidos") +
+      (n !== state.orders.length ? " de " + state.orders.length : "");
+    $("#list-source").textContent = Store.isCloud()
+      ? "Nuvem — Supabase: os pedidos do site entram aqui automaticamente"
+      : "Modo local — pedidos guardados neste navegador";
+  }
+
+  function renderStats() {
+    var counts = { todos: state.orders.length, novo: 0, analise: 0, aprovado: 0, concluido: 0, cancelado: 0 };
+    state.orders.forEach(function (o) { counts[o.status] = (counts[o.status] || 0) + 1; });
+    Object.keys(counts).forEach(function (k) {
+      var el = document.getElementById("c-" + k);
+      if (el) el.textContent = counts[k];
+    });
+    $$(".stat").forEach(function (s) {
+      s.setAttribute("aria-pressed", s.getAttribute("data-filter") === state.filter ? "true" : "false");
+    });
+    $$(".chip").forEach(function (c) {
+      c.setAttribute("aria-pressed", c.getAttribute("data-filter") === state.filter ? "true" : "false");
+    });
+  }
+
+  function renderAll() {
+    renderStats();
+    renderList();
+    if (Store.isCloud()) {
+      connSet(state.lastError ? "error" : "cloud", state.lastError ? "Nuvem — erro" : "Nuvem");
+      $("#orders-sub").textContent = "Conectado ao Supabase — os pedidos do site entram aqui automaticamente.";
+    } else {
+      connSet("local", "Local");
+      $("#orders-sub").textContent = "Modo local — os pedidos ficam neste navegador até você conectar o banco.";
+    }
+  }
+
+  function setBusy(on) {
+    state.loading = on;
+    var w = $("#list-wrap");
+    if (w) w.setAttribute("aria-busy", on ? "true" : "false");
+    if (on) {
+      $("#list-wrap").querySelector(".order__header").style.display = "none";
+      $("#orders").innerHTML = '<div class="skeleton"><div></div><div></div><div></div></div>';
+    }
+  }
+
+  async function load() {
+    setBusy(true);
+    try {
+      var items = await Store.adapter.list();
+      state.orders = items.map(normalizePedido).sort(byDateDesc);
+      state.lastError = null;
+    } catch (e) {
+      state.lastError = e;
+      if (!state.orders.length) state.orders = [];
+    } finally {
+      setBusy(false);
+      renderAll();
+    }
+  }
+
+  /* --------------------------------------------------------------- detalhe */
+  function openDetail(id) {
+    var o = null;
+    for (var i = 0; i < state.orders.length; i++) if (state.orders[i].id === id) { o = state.orders[i]; break; }
+    if (!o) return;
+
+    var wa = waLink(o.whatsapp);
+    var opts = STATUS_ORDER.map(function (k) {
+      return '<option value="' + k + '"' + (o.status === k ? " selected" : "") + ">" + STATUS[k].label + "</option>";
+    }).join("");
+
+    var body =
+      '<div class="detail-status">' +
+        '<label class="sr-only" for="d-status">Status do pedido</label>' +
+        '<select class="select" id="d-status" aria-describedby="d-status-hint">' + opts + '</select>' +
+        '<span class="hint" id="d-status-hint">Muda e salva na hora</span>' +
+      '</div>' +
+      '<div class="kv">' +
+        '<div class="kv__row"><span class="kv__k">Protocolo</span><span class="kv__v mono">' + esc(o.protocolo || "—") + '</span></div>' +
+        '<div class="kv__row"><span class="kv__k">Recebido em</span><span class="kv__v">' + esc(fmtDate(o.criado_em)) + '</span></div>' +
+        '<div class="kv__row"><span class="kv__k">Cliente</span><span class="kv__v">' + esc(o.nome || "—") + '</span></div>' +
+        '<div class="kv__row"><span class="kv__k">WhatsApp</span><span class="kv__v">' +
+          (wa ? '<a href="' + esc(wa) + '" target="_blank" rel="noopener">' + esc(o.whatsapp) + '</a>' : esc(o.whatsapp || "—")) +
+        '</span></div>' +
+        '<div class="kv__row"><span class="kv__k">Modelo</span><span class="kv__v">' + esc(o.modelo || "—") + '</span></div>' +
+        '<div class="kv__row"><span class="kv__k">Serviço</span><span class="kv__v">' + esc(servicoLabel(o)) + '</span></div>' +
+        '<div class="kv__row"><span class="kv__k">Defeito relatado</span><span class="kv__v">' + esc(o.defeito || "—") + '</span></div>' +
+        '<div class="kv__row"><span class="kv__k">Origem</span><span class="kv__v">' + (o.origem === "manual" ? "Incluído no painel" : "Formulário do site") + '</span></div>' +
+      '</div>' +
+      '<div id="d-confirm" hidden style="margin-top:16px">' +
+        '<div class="callout callout--bad" style="margin-bottom:10px">' +
+          '<svg aria-hidden="true"><use href="#i-alert"/></svg>' +
+          '<span>Excluir o pedido <b>' + esc(o.protocolo) + '</b>? Não dá para desfazer' + (Store.isCloud() ? " — some também do banco." : " neste navegador.") + '</span>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn btn--danger" type="button" id="d-confirm-yes">Excluir definitivamente</button>' +
+          '<button class="btn" type="button" id="d-confirm-no">Cancelar</button>' +
+        '</div>' +
+      '</div>';
+
+    var actions = [];
+    if (wa) actions.push({ label: "WhatsApp", icon: "i-whatsapp", href: wa, cls: "" });
+    actions.push({ label: "Excluir", icon: "i-trash", cls: "btn--danger", id: "d-del" });
+    actions.push({ label: "Fechar", cls: "", onClick: closeModal });
+
+    openModal({
+      title: "Pedido " + (o.protocolo || ""),
+      sub: o.nome + " · " + (o.modelo || "aparelho não informado"),
+      body: body,
+      actions: actions,
+      onMount: function (panel) {
+        var sel = panel.querySelector("#d-status");
+        sel.addEventListener("change", async function () {
+          var next = sel.value;
+          var prev = o.status;
+          if (next === prev) return;
+          sel.disabled = true;
+          try {
+            var updated = await Store.adapter.update(o.id, { status: next });
+            o.status = updated.status;
+            var idx = state.orders.findIndex(function (x) { return x.id === o.id; });
+            if (idx >= 0) state.orders[idx] = updated;
+            renderAll();
+            toast("Status de " + o.protocolo + " agora é " + STATUS[o.status].label + ".");
+            closeModal();
+            openDetail(o.id);
+          } catch (e) {
+            sel.value = prev;
+            toast(e.message || "Não consegui mudar o status.", "bad");
+          } finally {
+            sel.disabled = false;
+          }
+        });
+
+        var del = panel.querySelector("#d-del");
+        var confirmBox = panel.querySelector("#d-confirm");
+        var yes = panel.querySelector("#d-confirm-yes");
+        var no = panel.querySelector("#d-confirm-no");
+        del.addEventListener("click", function () {
+          del.hidden = true;
+          confirmBox.hidden = false;
+          yes.focus();
+        });
+        no.addEventListener("click", function () {
+          confirmBox.hidden = true;
+          del.hidden = false;
+          del.focus();
+        });
+        yes.addEventListener("click", async function () {
+          yes.disabled = true;
+          try {
+            await Store.adapter.remove(o.id);
+            state.orders = state.orders.filter(function (x) { return x.id !== o.id; });
+            renderAll();
+            closeModal();
+            toast("Pedido " + o.protocolo + " excluído.");
+          } catch (e) {
+            yes.disabled = false;
+            toast(e.message || "Não consegui excluir o pedido.", "bad");
+          }
+        });
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------ novo pedido */
+  function openNew() {
+    var opts = STATUS_ORDER.map(function (k) {
+      return '<option value="' + k + '"' + (k === "novo" ? " selected" : "") + ">" + STATUS[k].label + "</option>";
+    }).join("");
+    var serv = Object.keys(SERVICOS).map(function (k) {
+      return '<option value="' + k + '">' + SERVICOS[k] + "</option>";
+    }).join("");
+
+    var body =
+      '<form id="new-form" novalidate>' +
+        '<div class="field"><label for="n-nome">Nome do cliente *</label>' +
+          '<input class="input" id="n-nome" type="text" autocomplete="off" placeholder="Nome completo"></div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label for="n-whats">WhatsApp *</label>' +
+            '<input class="input" id="n-whats" type="tel" inputmode="numeric" placeholder="(21) 99999-9999"></div>' +
+          '<div class="field"><label for="n-modelo">Modelo *</label>' +
+            '<input class="input" id="n-modelo" type="text" placeholder="iPhone 13"></div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label for="n-serv">Serviço</label><select class="select" id="n-serv">' + serv + '</select></div>' +
+          '<div class="field"><label for="n-status">Status inicial</label><select class="select" id="n-status">' + opts + '</select></div>' +
+        '</div>' +
+        '<div class="field"><label for="n-def">Defeito relatado</label>' +
+          '<textarea class="textarea" id="n-def" placeholder="O que o cliente contou sobre o problema"></textarea></div>' +
+        '<p class="field__error" id="n-erro" role="alert" aria-live="polite"></p>' +
+        '<p class="field__hint">O protocolo é gerado automaticamente' + (Store.isCloud() ? " pelo banco." : " (TF-0001, TF-0002…).") + '</p>' +
+      '</form>';
+
+    openModal({
+      title: "Novo pedido",
+      sub: "Para pedidos que chegaram por telefone, WhatsApp ou balcão.",
+      body: body,
+      actions: [
+        { label: "Cancelar", cls: "", onClick: closeModal },
+        { label: "Salvar pedido", cls: "btn--primary", icon: "i-plus", id: "n-save", onClick: save }
+      ],
+      focus: "#n-nome",
+      onMount: function (panel) {
+        var w = panel.querySelector("#n-whats");
+        w.addEventListener("input", function () {
+          var d = onlyDigits11(w.value), out = "";
+          if (d.length) out = "(" + d.slice(0, 2);
+          if (d.length >= 3) {
+            var rest = d.slice(2);
+            if (d.length <= 10) out += ") " + rest.slice(0, 4) + (rest.length > 4 ? "-" + rest.slice(4, 8) : "");
+            else out += ") " + rest.slice(0, 5) + (rest.length > 5 ? "-" + rest.slice(5, 9) : "");
+          }
+          w.value = out;
+        });
+      }
+    });
+
+    async function save(ev, btn) {
+      var panel = btn.closest(".modal__panel");
+      var nome = panel.querySelector("#n-nome").value.trim();
+      var whats = panel.querySelector("#n-whats").value.trim();
+      var modelo = panel.querySelector("#n-modelo").value.trim();
+      var serv = panel.querySelector("#n-serv").value;
+      var status = panel.querySelector("#n-status").value;
+      var def = panel.querySelector("#n-def").value.trim();
+      var err = panel.querySelector("#n-erro");
+      err.textContent = "";
+
+      if (nome.length < 3) { err.textContent = "Informe o nome do cliente (mínimo 3 letras)."; return; }
+      if (digits(whats).length < 10) { err.textContent = "Informe o WhatsApp com DDD."; return; }
+      if (modelo.length < 2) { err.textContent = "Informe o modelo do aparelho."; return; }
+
+      btn.disabled = true;
+      try {
+        var created = await Store.adapter.add({
+          nome: nome,
+          whatsapp: fmtPhone(whats),
+          modelo: modelo,
+          servico: serv,
+          defeito: def || SERVICOS[serv],
+          status: status,
+          origem: "manual"
+        });
+        closeModal();
+        toast("Pedido " + (created.protocolo || "") + " incluído.");
+        await load();
+      } catch (e) {
+        btn.disabled = false;
+        err.textContent = e.message || "Não consegui salvar o pedido.";
+      }
+    }
+  }
+
+  /* ------------------------------------------------------- conectar banco */
+  function openDb() {
+    var c = Store.cfg || {};
+    var isCloud = Store.isCloud();
+
+    var body =
+      '<div class="callout">' +
+        '<svg aria-hidden="true"><use href="#i-info"/></svg>' +
+        '<span>Com o Supabase conectado, os pedidos do site caem aqui na hora, em qualquer aparelho. Cada um mantém um banco próprio — sem mensalidade no plano grátis.</span>' +
+      '</div>' +
+
+      '<ol class="steps">' +
+        '<li><b>Crie a conta</b> em <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> e um projeto novo (o plano grátis serve).</li>' +
+        '<li>No projeto, abra <b>SQL Editor</b>, cole o conteúdo do <a href="' + SB_SCHEMA_URL + '" target="_blank" rel="noopener">schema.sql</a> e clique em <b>Run</b>. Depois crie o login do vendedor em <b>Authentication → Users → Add user</b>.</li>' +
+        '<li>Em <b>Project Settings → API</b>, copie a <b>Project URL</b> e a chave <b>anon public</b> e cole abaixo.</li>' +
+      '</ol>' +
+
+      '<div class="mode-switch">' +
+        '<label class="mode-opt"><input type="radio" name="db-mode" value="local"' + (!isCloud ? " checked" : "") + '>' +
+          '<span><b>Só neste navegador (local)</b><small>Não precisa de conta. Bom para testar; os pedidos ficam só neste aparelho.</small></span></label>' +
+        '<label class="mode-opt"><input type="radio" name="db-mode" value="supabase"' + (isCloud ? " checked" : "") + '>' +
+          '<span><b>Supabase (nuvem)</b><small>O site e o painel compartilham os pedidos.</small></span></label>' +
+      '</div>' +
+
+      '<div id="db-cloud">' +
+        '<div class="field"><label for="db-url">Project URL</label>' +
+          '<input class="input" id="db-url" type="url" inputmode="url" placeholder="https://seuprojeto.supabase.co" value="' + esc(c.url || "") + '" autocomplete="off" spellcheck="false"></div>' +
+        '<div class="field"><label for="db-key">Anon public key</label>' +
+          '<input class="input" id="db-key" type="text" placeholder="eyJhbGciOi…" value="' + esc(c.key || "") + '" autocomplete="off" spellcheck="false" style="font-family:var(--mono);font-size:12.5px"></div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label for="db-email">E-mail do vendedor no Supabase</label>' +
+            '<input class="input" id="db-email" type="email" placeholder="voce@email.com" value="' + esc(c.email || "") + '" autocomplete="username"></div>' +
+          '<div class="field field--pwd"><label for="db-pass">Senha desse login</label>' +
+            '<input class="input" id="db-pass" type="password" placeholder="••••••••" autocomplete="current-password" aria-describedby="db-pass-hint">' +
+            '<button class="pwd-toggle" type="button" data-toggle-pass="db-pass" aria-label="Mostrar senha" aria-pressed="false"><svg aria-hidden="true"><use href="#i-eye"/></svg></button></div>' +
+        '</div>' +
+        '<p class="field__hint" id="db-pass-hint">A senha só é usada para entrar no Supabase agora; ela não fica salva neste painel.</p>' +
+        '<p class="field__error" id="db-erro" role="alert" aria-live="polite"></p>' +
+        '<div id="db-result" aria-live="polite"></div>' +
+      '</div>' +
+      (isCloud ? '<p class="hint mt-16">Trocando para local, os pedidos da nuvem não são apagados — só deixam de aparecer aqui.</p>' : "");
+
+    openModal({
+      title: "Conectar banco",
+      sub: "Ligue o site e o painel ao mesmo banco de pedidos.",
+      body: body,
+      actions: [
+        { label: "Testar conexão", cls: "", icon: "i-refresh", id: "db-test", onClick: test },
+        { label: "Salvar e usar", cls: "btn--primary", icon: "i-check", id: "db-save", onClick: save },
+        { label: "Fechar", cls: "btn--ghost", onClick: closeModal }
+      ],
+      onMount: function (panel) {
+        var radios = $$('input[name="db-mode"]', panel);
+        var cloudBox = panel.querySelector("#db-cloud");
+        function sync() {
+          var mode = (radios.filter(function (r) { return r.checked; })[0] || {}).value;
+          cloudBox.hidden = mode !== "supabase";
+        }
+        radios.forEach(function (r) { r.addEventListener("change", sync); });
+        sync();
+      }
+    });
+
+    function readForm(panel) {
+      return {
+        mode: ($$('input[name="db-mode"]', panel).filter(function (r) { return r.checked; })[0] || {}).value || "local",
+        url: panel.querySelector("#db-url").value.trim().replace(/\/+$/, ""),
+        key: panel.querySelector("#db-key").value.trim(),
+        email: panel.querySelector("#db-email").value.trim(),
+        password: panel.querySelector("#db-pass").value
+      };
+    }
+
+    function say(panel, kind, html) {
+      var box = panel.querySelector("#db-result");
+      box.innerHTML = '<div class="callout callout--' + kind + '" style="margin-top:12px"><svg aria-hidden="true"><use href="#i-' +
+        (kind === "ok" ? "check" : kind === "warn" ? "alert" : "alert") + '"/></svg><span>' + html + "</span></div>";
+    }
+
+    async function test(ev, btn) {
+      var panel = btn.closest(".modal__panel");
+      var f = readForm(panel);
+      var err = panel.querySelector("#db-erro");
+      err.textContent = "";
+      panel.querySelector("#db-result").innerHTML = "";
+
+      if (f.mode !== "supabase") { say(panel, "ok", "Modo local selecionado: nada a testar, os pedidos ficam neste navegador."); return; }
+      if (!/^https?:\/\/.+/i.test(f.url)) { err.textContent = "Cole a Project URL completa, começando com https://"; return; }
+      if (!f.key || f.key.length < 20) { err.textContent = "Cole a chave anon public do projeto."; return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn__spin" aria-hidden="true"></span><span>Testando…</span>';
+      try {
+        var r = await fetch(f.url + "/rest/v1/", { headers: { apikey: f.key, Authorization: "Bearer " + f.key } });
+        if (!r.ok) throw new Error("A URL ou a chave não responderam como Supabase (HTTP " + r.status + ").");
+
+        if (!f.email || !f.password) {
+          say(panel, "warn", "<b>Conexão com o projeto OK.</b> Falta o e-mail e a senha do vendedor para o painel ler os pedidos (o banco só libera leitura para usuário autenticado).");
+          return;
+        }
+        var ad = supabaseAdapter({ url: f.url, key: f.key });
+        await ad.connect(f.email, f.password);
+        var total = await ad.count();
+        var rows = await ad.list();
+        say(panel, "ok", "<b>Conectado.</b> Login OK e o painel conseguiu ler " + (rows ? rows.length : 0) +
+          " pedido(s)" + (total != null ? " de " + total + " no banco" : "") + ".");
+      } catch (e) {
+        var msg = e && e.message ? e.message : "Não consegui conectar.";
+        if (/invalid login|invalid credentials|email not confirmed/i.test(msg)) msg = "E-mail ou senha do Supabase não conferem.";
+        if (/relation .* does not exist|42P01/i.test(msg)) msg = "A tabela pedidos não existe. Rode o schema.sql no SQL Editor do Supabase.";
+        say(panel, "bad", esc(msg));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<svg aria-hidden="true"><use href="#i-refresh"/></svg><span>Testar conexão</span>';
+      }
+    }
+
+    async function save(ev, btn) {
+      var panel = btn.closest(".modal__panel");
+      var f = readForm(panel);
+      var err = panel.querySelector("#db-erro");
+      err.textContent = "";
+
+      if (f.mode === "local") {
+        Store.save({ mode: "local" });
+        closeModal();
+        toast("Modo local ativado.");
+        state.orders = [];
+        await load();
+        return;
+      }
+
+      if (!/^https?:\/\/.+/i.test(f.url)) { err.textContent = "Cole a Project URL completa, começando com https://"; return; }
+      if (!f.key || f.key.length < 20) { err.textContent = "Cole a chave anon public do projeto."; return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn__spin" aria-hidden="true"></span><span>Conectando…</span>';
+      try {
+        if (f.email && f.password) {
+          var ad = supabaseAdapter({ url: f.url, key: f.key });
+          await ad.connect(f.email, f.password);
+        }
+        Store.save({ mode: "supabase", url: f.url, key: f.key, email: f.email });
+        closeModal();
+        toast("Banco conectado. Lendo os pedidos do Supabase.");
+        state.orders = [];
+        await load();
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg><span>Salvar e usar</span>';
+        var msg = e && e.message ? e.message : "Não consegui conectar.";
+        if (/invalid login|invalid credentials|email not confirmed/i.test(msg)) msg = "E-mail ou senha do Supabase não conferem.";
+        err.textContent = msg;
+      }
+    }
+  }
+
+  /* --------------------------------------------------------- trocar senha */
+  function openPassword() {
+    var body =
+      '<div class="field field--pwd"><label for="p-atual">Senha atual</label>' +
+        '<input class="input" id="p-atual" type="password" autocomplete="current-password">' +
+        '<button class="pwd-toggle" type="button" data-toggle-pass="p-atual" aria-label="Mostrar senha" aria-pressed="false"><svg aria-hidden="true"><use href="#i-eye"/></svg></button></div>' +
+      '<div class="field field--pwd"><label for="p-nova">Nova senha (mínimo 6)</label>' +
+        '<input class="input" id="p-nova" type="password" autocomplete="new-password">' +
+        '<button class="pwd-toggle" type="button" data-toggle-pass="p-nova" aria-label="Mostrar senha" aria-pressed="false"><svg aria-hidden="true"><use href="#i-eye"/></svg></button></div>' +
+      '<div class="field field--pwd"><label for="p-nova2">Repita a nova senha</label>' +
+        '<input class="input" id="p-nova2" type="password" autocomplete="new-password">' +
+        '<button class="pwd-toggle" type="button" data-toggle-pass="p-nova2" aria-label="Mostrar senha" aria-pressed="false"><svg aria-hidden="true"><use href="#i-eye"/></svg></button></div>' +
+      '<p class="field__error" id="p-erro" role="alert" aria-live="polite"></p>' +
+      '<p class="field__hint">A sessão continua ativa por 8 horas depois da troca.</p>';
+
+    openModal({
+      title: "Trocar senha",
+      sub: "Vale só para este navegador.",
+      body: body,
+      actions: [
+        { label: "Cancelar", cls: "", onClick: closeModal },
+        { label: "Salvar nova senha", cls: "btn--primary", icon: "i-shield", id: "p-save", onClick: save }
+      ],
+      focus: "#p-atual"
+    });
+
+    async function save(ev, btn) {
+      var panel = btn.closest(".modal__panel");
+      var atual = panel.querySelector("#p-atual").value;
+      var nova = panel.querySelector("#p-nova").value;
+      var nova2 = panel.querySelector("#p-nova2").value;
+      var err = panel.querySelector("#p-erro");
+      err.textContent = "";
+
+      if (!atual) { err.textContent = "Informe a senha atual."; return; }
+      if (nova.length < 6) { err.textContent = "A nova senha precisa ter ao menos 6 caracteres."; return; }
+      if (nova !== nova2) { err.textContent = "As duas novas senhas não são iguais."; return; }
+
+      btn.disabled = true;
+      try {
+        if (!(await Auth.verify(atual))) {
+          err.textContent = "A senha atual não confere.";
+          btn.disabled = false;
+          return;
+        }
+        await Auth.setup(nova);
+        Lock.clear();
+        closeModal();
+        toast("Senha atualizada.");
+      } catch (e) {
+        btn.disabled = false;
+        err.textContent = e.message || "Não consegui trocar a senha.";
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------- CSV */
+  function csvCell(v) {
+    var s = v == null ? "" : String(v);
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function toCSV(list) {
+    var head = ["protocolo", "criado_em", "nome", "whatsapp", "modelo", "servico", "defeito", "status", "origem"];
+    var lines = [head.join(";")];
+    list.forEach(function (o) {
+      lines.push([
+        csvCell(o.protocolo), csvCell(o.criado_em), csvCell(o.nome), csvCell(o.whatsapp),
+        csvCell(o.modelo), csvCell(servicoLabel(o)), csvCell(o.defeito), csvCell(STATUS[o.status].label), csvCell(o.origem)
+      ].join(";"));
+    });
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function exportCSV() {
+    var list = currentList();
+    if (!list.length) { toast("Não há pedidos para exportar com esse filtro.", "bad"); return; }
+    var blob = new Blob([toCSV(list)], { type: "text/csv;charset=utf-8" });
+    var d = new Date();
+    var stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "pedidos-techfull-" + stamp + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    window.setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    toast(list.length + " pedido(s) exportados em CSV.");
+  }
+
+  function parseCSV(text) {
+    text = String(text).replace(/^\uFEFF/, "");
+    var firstLine = (text.split(/\r?\n/)[0] || "");
+    var semi = (firstLine.match(/;/g) || []).length;
+    var comma = (firstLine.match(/,/g) || []).length;
+    var delim = semi >= comma ? ";" : ",";
+    var rows = [], cur = [], field = "", inQ = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQ = false;
+        } else field += c;
+      } else if (c === '"') inQ = true;
+      else if (c === delim) { cur.push(field); field = ""; }
+      else if (c === "\n") { cur.push(field); rows.push(cur); cur = []; field = ""; }
+      else if (c !== "\r") field += c;
+    }
+    if (field !== "" || cur.length) { cur.push(field); rows.push(cur); }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ""; }); });
+  }
+
+  function rowsToPedidos(rows) {
+    if (!rows.length) return [];
+    var head = rows[0].map(function (h) { return norm(h); });
+    var map = {
+      protocolo: ["protocolo", "protocol", "codigo"],
+      criado_em: ["criado_em", "data", "data_hora", "recebido_em", "criado"],
+      nome: ["nome", "cliente", "name"],
+      whatsapp: ["whatsapp", "telefone", "fone", "celular"],
+      modelo: ["modelo", "aparelho", "model"],
+      defeito: ["defeito", "problema", "descricao"],
+      servico: ["servico", "serviço", "service"],
+      status: ["status", "situacao"],
+      origem: ["origem", "origem_pedido"]
+    };
+    var idx = {};
+    Object.keys(map).forEach(function (k) {
+      idx[k] = -1;
+      for (var i = 0; i < head.length; i++) {
+        if (map[k].indexOf(head[i]) >= 0) { idx[k] = i; break; }
+      }
+    });
+
+    var out = [];
+    for (var r = 1; r < rows.length; r++) {
+      var row = rows[r];
+      var get = function (k) { return idx[k] >= 0 ? String(row[idx[k]] || "").trim() : ""; };
+      var p = {
+        protocolo: get("protocolo"),
+        criado_em: get("criado_em"),
+        nome: get("nome"),
+        whatsapp: get("whatsapp"),
+        modelo: get("modelo"),
+        defeito: get("defeito"),
+        servico: get("servico"),
+        status: get("status"),
+        origem: get("origem") || "importado"
+      };
+      if (p.criado_em) {
+        var d = new Date(p.criado_em);
+        p.criado_em = isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+      }
+      if (p.nome || p.whatsapp || p.modelo) out.push(p);
+    }
+    return out;
+  }
+
+  function openImport() {
+    var input = $("#file-import");
+    input.value = "";
+    input.click();
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || "");
+      var pedidos = [];
+      var err = "";
+      try {
+        if (/\.json$/i.test(file.name) || /^\s*[\[{]/.test(text)) {
+          var parsed = JSON.parse(text);
+          var arr = Array.isArray(parsed) ? parsed : (parsed && (parsed.pedidos || parsed.orders)) || [];
+          pedidos = arr.map(normalizePedido);
+        } else {
+          pedidos = rowsToPedidos(parseCSV(text)).map(normalizePedido);
+        }
+      } catch (e) {
+        err = "Não consegui ler o arquivo: " + (e.message || "formato inválido") + ".";
+      }
+      if (err) { toast(err, "bad"); return; }
+      if (!pedidos.length) { toast("Nenhum pedido encontrado no arquivo.", "bad"); return; }
+
+      openModal({
+        title: "Importar " + pedidos.length + " pedido(s)",
+        sub: file.name,
+        body:
+          '<p class="hint" style="margin-bottom:12px">' +
+            "Vou adicionar esses pedidos " + (Store.isCloud() ? "ao banco conectado" : "neste navegador") +
+            ". Protocolos repetidos viram pedidos novos, então importe cada arquivo uma vez." +
+          "</p>" +
+          '<div class="kv">' +
+            pedidos.slice(0, 5).map(function (p) {
+              return '<div class="kv__row"><span class="kv__k">' + esc(p.protocolo || "sem protocolo") + '</span><span class="kv__v">' +
+                esc(p.nome || "—") + " · " + esc(p.modelo || "—") + " · " + esc(STATUS[p.status].label) + "</span></div>";
+            }).join("") +
+          "</div>" +
+          (pedidos.length > 5 ? '<p class="hint mt-16">…e mais ' + (pedidos.length - 5) + ".</p>" : ""),
+        actions: [
+          { label: "Cancelar", cls: "", onClick: closeModal },
+          { label: "Importar", cls: "btn--primary", icon: "i-upload", id: "imp-go", onClick: go }
+        ]
+      });
+
+      async function go(ev, btn) {
+        btn.disabled = true;
+        var ok = 0, falhas = 0;
+        for (var i = 0; i < pedidos.length; i++) {
+          try {
+            await Store.adapter.add(pedidos[i]);
+            ok++;
+          } catch (e) { falhas++; }
+        }
+        closeModal();
+        toast(ok + " pedido(s) importados" + (falhas ? " · " + falhas + " com erro" : "") + ".", falhas ? "bad" : "");
+        await load();
+      }
+    };
+    reader.onerror = function () { toast("Não consegui abrir o arquivo.", "bad"); };
+    reader.readAsText(file, "utf-8");
+  }
+
+  /* ------------------------------------------------------------- auth telas */
+  var loginTimer = null;
+
+  function setLockUI() {
+    var left = Lock.remaining();
+    var notice = $("#login-lock");
+    var btn = $("#login-btn");
+    var pass = $("#login-pass");
+    if (!notice) return;
+    if (left > 0) {
+      notice.hidden = false;
+      notice.textContent = "Muitas tentativas erradas. Tente de novo em " + left + "s.";
+      if (btn) btn.disabled = true;
+      if (pass) pass.disabled = false;
+      if (!loginTimer) {
+        loginTimer = window.setInterval(function () {
+          var n = Lock.remaining();
+          if (n <= 0) {
+            window.clearInterval(loginTimer); loginTimer = null;
+            notice.hidden = true;
+            if (btn) btn.disabled = false;
+          } else {
+            notice.textContent = "Muitas tentativas erradas. Tente de novo em " + n + "s.";
+          }
+        }, 1000);
+      }
+    } else {
+      notice.hidden = true;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function wirePasswordToggles(root) {
+    $$("[data-toggle-pass]", root || document).forEach(function (btn) {
+      if (btn.dataset.wired) return;
+      btn.dataset.wired = "1";
+      btn.addEventListener("click", function () {
+        var input = document.getElementById(btn.getAttribute("data-toggle-pass"));
+        if (!input) return;
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.setAttribute("aria-pressed", show ? "true" : "false");
+        btn.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+        btn.innerHTML = '<svg aria-hidden="true"><use href="#' + (show ? "i-eye-off" : "i-eye") + '"/></svg>';
+        input.focus();
+      });
+    });
+  }
+
+  function enterApp() {
+    showScreen("screen-app");
+    wirePasswordToggles(document);
+    Store.init();
+    renderAll();
+    load();
+  }
+
+  function bootAuth() {
+    if (!Auth.has()) {
+      showScreen("screen-setup");
+      var p = $("#setup-pass");
+      if (p) p.focus();
+      return;
+    }
+    if (Auth.sessionValid()) { enterApp(); return; }
+    showScreen("screen-login");
+    setLockUI();
+    var lp = $("#login-pass");
+    if (lp) lp.focus();
+  }
+
+  /* ------------------------------------------------------------------ boot */
+  document.addEventListener("DOMContentLoaded", function () {
+    if (!hasSubtle()) {
+      var card = $("#screen-setup .auth__card") || $("#screen-login .auth__card");
+      if (card) {
+        var n = document.createElement("div");
+        n.className = "callout callout--bad";
+        n.style.marginTop = "16px";
+        n.innerHTML = '<svg aria-hidden="true"><use href="#i-alert"/></svg><span>Este navegador não libera criptografia nesta página. Abra o painel pelo endereço https:// para criar a senha.</span>';
+        card.appendChild(n);
+      }
+    }
+
+    wirePasswordToggles(document);
+
+    /* --- primeiro acesso --- */
+    var setupForm = $("#setup-form");
+    if (setupForm) {
+      setupForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var p1 = $("#setup-pass").value;
+        var p2 = $("#setup-pass2").value;
+        var err = $("#setup-error");
+        err.textContent = "";
+        if (p1.length < 6) { err.textContent = "A senha precisa ter pelo menos 6 caracteres."; return; }
+        if (p1 !== p2) { err.textContent = "As duas senhas não são iguais."; return; }
+        var btn = $("#setup-btn");
+        btn.disabled = true;
+        try {
+          await Auth.setup(p1);
+          Lock.clear();
+          enterApp();
+          toast("Senha criada. Bem-vindo ao painel.");
+        } catch (ex) {
+          btn.disabled = false;
+          err.textContent = ex.message || "Não consegui criar a senha.";
+        }
+      });
+    }
+
+    /* --- login --- */
+    var loginForm = $("#login-form");
+    if (loginForm) {
+      loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var left = Lock.remaining();
+        if (left > 0) { setLockUI(); return; }
+        var pass = $("#login-pass");
+        var err = $("#login-error");
+        var btn = $("#login-btn");
+        err.textContent = "";
+        if (!pass.value) { err.textContent = "Digite a senha."; return; }
+        btn.disabled = true;
+        try {
+          if (await Auth.verify(pass.value)) {
+            Lock.clear();
+            Auth.startSession();
+            pass.value = "";
+            enterApp();
+          } else {
+            var lock = Lock.fail();
+            btn.disabled = false;
+            err.textContent = lock > 0 ? "" : "Senha incorreta. Tentativa " + (Lock.get().n || 0) + " de " + MAX_ERRORS + ".";
+            setLockUI();
+          }
+        } catch (ex) {
+          btn.disabled = false;
+          err.textContent = ex.message || "Não consegui verificar a senha.";
+        }
+      });
+    }
+
+    /* --- esqueci a senha --- */
+    var reset = $("#reset-pass");
+    if (reset) {
+      reset.addEventListener("click", function () {
+        openModal({
+          title: "Redefinir a senha deste navegador",
+          sub: "Os pedidos locais continuam guardados.",
+          body: '<p class="hint">Vou apagar a senha salva neste navegador e você define uma nova. Se o painel estiver conectado ao Supabase, os pedidos da nuvem não são afetados — mas o login do Supabase continua sendo o mesmo.</p>',
+          actions: [
+            { label: "Cancelar", cls: "", onClick: closeModal },
+            { label: "Apagar senha e redefinir", cls: "btn--danger", onClick: function () {
+              drop(KEYS.auth); Auth.endSession(); closeModal(); bootAuth();
+              toast("Senha apagada. Defina uma nova.");
+            } }
+          ]
+        });
+      });
+    }
+
+    /* --- app --- */
+    var logout = $("#btn-logout");
+    if (logout) logout.addEventListener("click", function () {
+      Auth.endSession();
+      try { sessionStorage.removeItem(KEYS.sbToken); } catch (e) {}
+      state.orders = [];
+      showScreen("screen-login");
+      setLockUI();
+      var lp = $("#login-pass");
+      if (lp) { lp.value = ""; lp.focus(); }
+      toast("Sessão encerrada.");
+    });
+
+    var refresh = $("#btn-refresh");
+    if (refresh) refresh.addEventListener("click", function () { load(); });
+
+    var dbBtn = $("#btn-db");
+    if (dbBtn) dbBtn.addEventListener("click", openDb);
+    var connBtn = $("#btn-conn");
+    if (connBtn) connBtn.addEventListener("click", openDb);
+
+    var newBtn = $("#btn-new");
+    if (newBtn) newBtn.addEventListener("click", openNew);
+
+    var expBtn = $("#btn-export");
+    if (expBtn) expBtn.addEventListener("click", exportCSV);
+
+    var impBtn = $("#btn-import");
+    if (impBtn) impBtn.addEventListener("click", openImport);
+
+    var passBtn = $("#btn-pass");
+    if (passBtn) passBtn.addEventListener("click", openPassword);
+
+    var fileInput = $("#file-import");
+    if (fileInput) fileInput.addEventListener("change", function () {
+      handleImportFile(fileInput.files && fileInput.files[0]);
+    });
+
+    /* busca */
+    var q = $("#q");
+    if (q) {
+      var t = null;
+      q.addEventListener("input", function () {
+        window.clearTimeout(t);
+        t = window.setTimeout(function () {
+          state.q = q.value;
+          renderList();
+        }, 160);
+      });
+    }
+
+    /* filtros (chips e contadores) */
+    $$("[data-filter]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.filter = btn.getAttribute("data-filter");
+        renderStats();
+        renderList();
+        if (window.innerWidth < 900) {
+          var head = $(".page-head");
+          if (head) head.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    /* ações do estado vazio / erro (delegação) */
+    $("#list-wrap").addEventListener("click", function (e) {
+      var act = e.target.closest("[data-act]");
+      if (!act) return;
+      var a = act.getAttribute("data-act");
+      if (a === "new") openNew();
+      else if (a === "db") openDb();
+      else if (a === "import") openImport();
+      else if (a === "clear") {
+        state.q = ""; state.filter = "todos";
+        if (q) q.value = "";
+        renderStats(); renderList();
+      }
+    });
+
+    bootAuth();
+  });
+})();
+
+</script>
+</body>
+</html>
