@@ -20,6 +20,13 @@
     seq: "tf_protocolo_seq"
   };
 
+  // Aceita a URL do projeto com ou sem /rest/v1 no fim, com ou sem barra final.
+  function normDbUrl(u) {
+    var s = String(u || "").trim().replace(/\/+$/, "");
+    s = s.replace(/\/rest\/v1$/i, "").replace(/\/rest$/i, "");
+    return s.replace(/\/+$/, "");
+  }
+
   var ITER = 200000;
   var SESSION_MS = 8 * 60 * 60 * 1000; // sessão de 8 horas
   var MAX_ERRORS = 5;
@@ -397,7 +404,7 @@
   }
 
   function supabaseAdapter(cfg) {
-    var base = String(cfg.url || "").replace(/\/+$/, "");
+    var base = normDbUrl(cfg.url);
     var key = String(cfg.key || "");
     var tok = readSbToken();
 
@@ -1101,8 +1108,8 @@
       btn.disabled = true;
       btn.innerHTML = '<span class="btn__spin" aria-hidden="true"></span><span>Testando…</span>';
       try {
-        var r = await fetch(f.url + "/rest/v1/", { headers: { apikey: f.key, Authorization: "Bearer " + f.key } });
-        if (!r.ok) throw new Error("A URL ou a chave não responderam como Supabase (HTTP " + r.status + ").");
+        var r = await fetch(normDbUrl(f.url) + "/rest/v1/", { headers: { apikey: f.key, Authorization: "Bearer " + f.key } });
+        if (!r.ok) throw new Error("A URL ou a chave não responderam como Supabase (HTTP " + r.status + "). A URL é só https://seuprojeto.supabase.co, sem /rest/v1 no fim.");
 
         if (!f.email || !f.password) {
           say(panel, "warn", "<b>Conexão com o projeto OK.</b> Falta o e-mail e a senha do vendedor para o painel ler os pedidos (o banco só libera leitura para usuário autenticado).");
