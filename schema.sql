@@ -52,28 +52,29 @@ create policy "site cria pedido"
   to anon
   with check (true);
 
--- vendedor logado: lê, atualiza e exclui
+-- vendedor: só a conta do dono lê, atualiza e exclui
+-- (qualquer outra conta criada no projeto fica sem acesso aos pedidos)
 drop policy if exists "painel le pedidos" on public.pedidos;
 create policy "painel le pedidos"
   on public.pedidos
   for select
   to authenticated
-  using (true);
+  using (lower(auth.jwt() ->> 'email') = 'jc4109587@gmail.com');
 
 drop policy if exists "painel atualiza pedidos" on public.pedidos;
 create policy "painel atualiza pedidos"
   on public.pedidos
   for update
   to authenticated
-  using (true)
-  with check (true);
+  using (lower(auth.jwt() ->> 'email') = 'jc4109587@gmail.com')
+  with check (lower(auth.jwt() ->> 'email') = 'jc4109587@gmail.com');
 
 drop policy if exists "painel exclui pedidos" on public.pedidos;
 create policy "painel exclui pedidos"
   on public.pedidos
   for delete
   to authenticated
-  using (true);
+  using (lower(auth.jwt() ->> 'email') = 'jc4109587@gmail.com');
 
 -- 5. Função usada pelo formulário do site
 --    O visitante não pode LER a tabela, então o insert devolve o protocolo por
