@@ -700,3 +700,7 @@ a { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* avisos de pedido novo */
+.btn-som.is-off { opacity: 0.5; }
+.btn-som[aria-pressed="true"] { color: var(--accent, #00cffd); }

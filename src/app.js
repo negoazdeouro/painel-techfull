@@ -785,6 +785,7 @@
   }
 
   function renderAll() {
+    try { Avisos.count(state.orders); } catch (e) {}
     renderStats();
     renderList();
     if (Store.isCloud()) {
@@ -812,6 +813,7 @@
       var items = await Store.adapter.list();
       state.orders = items.map(normalizePedido).sort(byDateDesc);
       state.lastError = null;
+      Avisos.check(state.orders);
     } catch (e) {
       state.lastError = e;
       if (!state.orders.length) state.orders = [];
@@ -820,6 +822,130 @@
       renderAll();
     }
   }
+
+  /* ------------------------------------------------------- avisos de pedido */
+  var Avisos = (function () {
+    var PREF = "tf_painel_avisos";
+    var known = null;
+    var timer = null;
+    var baseTitle = document.title;
+    var ac = null;
+
+    function on() {
+      try { return localStorage.getItem(PREF) !== "0"; } catch (e) { return true; }
+    }
+
+    function paint() {
+      var b = document.getElementById("btn-som");
+      if (!b) return;
+      var v = on();
+      b.setAttribute("aria-pressed", v ? "true" : "false");
+      b.classList.toggle("is-off", !v);
+      b.setAttribute("aria-label", "Avisos de pedido novo: " + (v ? "ligados" : "desligados") + ". " + (v ? "Desligar" : "Ligar"));
+    }
+
+    function audio() {
+      if (!ac) {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        try { ac = new C(); } catch (e) { return null; }
+      }
+      if (ac.state === "suspended") { try { ac.resume(); } catch (e) {} }
+      return ac;
+    }
+
+    function beep(times) {
+      var c = audio();
+      if (!c) return;
+      var n = times || 2;
+      for (var i = 0; i < n; i++) {
+        var t0 = c.currentTime + i * 0.22;
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(i === 0 ? 880 : 1180, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.2, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(t0);
+        o.stop(t0 + 0.18);
+      }
+    }
+
+    function titleWith(n) {
+      document.title = n > 0 ? "(" + n + ") pedido novo — Tech Full" : baseTitle;
+    }
+
+    function system(n) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        new Notification("Tech Full — pedido novo", {
+          body: n === 1 ? "Chegou 1 pedido novo pelo site." : "Chegaram " + n + " pedidos novos pelo site.",
+          tag: "tf-pedido"
+        });
+      } catch (e) {}
+    }
+
+    function count(orders) {
+      var n = 0;
+      (orders || []).forEach(function (o) { if (o.status === "novo") n++; });
+      titleWith(n);
+    }
+
+    function check(orders) {
+      var ids = (orders || []).map(function (o) { return o.id; });
+      if (known === null) {
+        known = {};
+        ids.forEach(function (id) { known[id] = 1; });
+        count(orders);
+        return;
+      }
+      var novos = 0;
+      ids.forEach(function (id) { if (!known[id]) { known[id] = 1; novos++; } });
+      count(orders);
+      if (!novos) return;
+      if (on()) { beep(novos > 1 ? 3 : 2); system(novos); }
+      var primeiro = (orders || []).filter(function (o) { return o.status === "novo"; })[0] || {};
+      toast(novos === 1
+        ? "Pedido novo no painel" + (primeiro.protocolo ? ": " + primeiro.protocolo : "")
+        : novos + " pedidos novos no painel");
+    }
+
+    function refresh() {
+      try { load(); } catch (e) {}
+    }
+
+    var wired = false;
+
+    function start() {
+      baseTitle = document.title.replace(/^\(\d+\) [^—]*— /, "");
+      paint();
+      if (timer) window.clearInterval(timer);
+      timer = window.setInterval(refresh, 60000);
+      if (wired) return;
+      wired = true;
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) refresh();
+      });
+      var b = document.getElementById("btn-som");
+      if (b) {
+        b.addEventListener("click", function () {
+          var next = !on();
+          try { localStorage.setItem(PREF, next ? "1" : "0"); } catch (e) {}
+          if (next && "Notification" in window && Notification.permission === "default") {
+            try { Notification.requestPermission(); } catch (e) {}
+          }
+          paint();
+          if (next) beep(1); else titleWith(0);
+          toast(next ? "Avisos ligados: o painel apita quando cair pedido." : "Avisos desligados.");
+        });
+      }
+      document.addEventListener("click", function () { audio(); }, { once: true });
+    }
+
+    return { start: start, check: check, count: count };
+  })();
 
   /* --------------------------------------------------------------- detalhe */
   function openDetail(id) {
@@ -1450,6 +1576,7 @@
     wirePasswordToggles(document);
     Store.init();
     renderAll();
+    Avisos.start();
     load();
   }
 
